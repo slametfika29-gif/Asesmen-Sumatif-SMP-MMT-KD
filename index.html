@@ -251,7 +251,7 @@
         </div>
       </div>
 
-      <!-- MENU BARU: STATUS PESERTA PER KELAS & TOKEN -->
+      <!-- MENU: STATUS PESERTA PER KELAS & TOKEN -->
       <div id="menu-status_kelas" class="admin-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
@@ -420,31 +420,45 @@
         <div class="no-print bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-bold text-lg text-slate-800">Data Siswa & Cetak Kartu Barcode (Tampil: <span id="totalSiswaBadge">0</span> / Total Semua Kelas: <span id="grandTotalSiswaBadge">0</span>)</h2>
-              <p class="text-xs text-slate-500">Upload Excel per kelas akan digabungkan otomatis tanpa menghapus data kelas lain yang sudah tersimpan</p>
+              <h2 class="font-bold text-lg text-slate-800">Data Siswa & Cetak Kartu Barcode</h2>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">Kelas 7: <span id="countKls7Badge">0</span></span>
+                <span class="bg-blue-100 text-blue-800 px-2.5 py-0.5 rounded-full font-bold">Kelas 8: <span id="countKls8Badge">0</span></span>
+                <span class="bg-purple-100 text-purple-800 px-2.5 py-0.5 rounded-full font-bold">Kelas 9: <span id="countKls9Badge">0</span></span>
+                <span class="bg-slate-800 text-white px-2.5 py-0.5 rounded-full font-bold">Total 3 Kelas: <span id="grandTotalSiswaBadge">0</span></span>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="openModalSiswa(null)" class="bg-blue-600 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Tambah Siswa</button>
-              <button onclick="saveAllSiswaToCloud()" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan Data Siswa</button>
-              <button onclick="window.print()" class="bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🖨️ Cetak Kartu Barcode</button>
+              <button onclick="openModalSiswa(null)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Tambah Siswa</button>
+              <button onclick="saveAllSiswaToCloud(true)" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan Semua Kelas (7,8,9)</button>
+              <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl">🖨️ Cetak Kartu Barcode</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border text-xs">
-            <div class="space-y-1.5">
+            <div class="space-y-2">
               <div class="flex items-center justify-between">
                 <label class="font-bold text-emerald-900">📥 Upload Data Siswa dari Excel (`.xlsx` / `.csv`)</label>
-                <button onclick="downloadTemplateExcelSiswa()" class="text-blue-700 underline font-semibold">Unduh Template Excel</button>
+                <button onclick="downloadTemplateExcelSiswa()" class="text-blue-700 underline font-semibold">Unduh Template 3 Kelas</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-semibold text-slate-700">Target Kelas:</span>
+                <select id="uploadTargetKelas" class="border border-emerald-400 rounded-lg px-2.5 py-1.5 bg-white font-semibold text-emerald-900">
+                  <option value="AUTO">Otomatis dari Kolom Kelas di Excel</option>
+                  <option value="7">Paksa Semua Masuk Kelas 7</option>
+                  <option value="8">Paksa Semua Masuk Kelas 8</option>
+                  <option value="9">Paksa Semua Masuk Kelas 9</option>
+                </select>
               </div>
               <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelSiswaUpload(event)" class="w-full border rounded-xl p-2 bg-white" />
-              <p class="text-[11px] text-slate-500">Kolom Excel: <b>No Peserta</b>, <b>NISN</b>, <b>Nama</b>, <b>Kelas</b> (7/8/9). Data kelas lain tidak akan terhapus.</p>
+              <p class="text-[11px] text-slate-500">Mendukung upload 1 file berisi 3 sheet (Kelas 7, 8, 9) maupun upload terpisah per kelas tanpa menghapus kelas lain.</p>
             </div>
-            <div class="space-y-1.5">
+            <div class="space-y-2">
               <label class="font-bold text-slate-700">✏️ Judul Nama Asesmen pada Kartu Peserta (Dapat Diedit):</label>
               <input id="cardExamTitleInput" type="text" oninput="renderSiswaTable()" class="w-full border rounded-xl p-2 bg-white font-semibold" />
               <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <div class="flex items-center gap-2">
-                  <span>Filter Tampilan:</span>
+                  <span>Filter Tampilan (<b id="totalSiswaBadge">0</b>):</span>
                   <select id="siswaFilterKelas" onchange="renderSiswaTable()" class="border rounded-lg px-2.5 py-1 bg-white font-semibold">
                     <option value="ALL">Semua Kelas (7, 8, 9)</option>
                     <option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option>
@@ -730,7 +744,7 @@
     </div>
   </div>
 
-  <!-- MODAL LOGIN ADMIN / GURU (TANPA MENAMPILKAN USERNAME/PASSWORD ADMIN) -->
+  <!-- MODAL LOGIN ADMIN / GURU -->
   <div id="modalStaff" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-xl">
       <div class="flex justify-between items-center border-b pb-2">
@@ -797,7 +811,7 @@
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 space-y-3 shadow-xl text-xs sm:text-sm">
       <h3 id="modalSiswaTitle" class="font-bold text-base border-b pb-2">Tambah / Edit Data Siswa</h3>
       <form onsubmit="saveSiswaForm(event)" class="space-y-3">
-        <input type="hidden" id="sOldNisn" />
+        <input type="hidden" id="sOldUid" />
         <div><label class="font-semibold">Nomor Peserta Ujian</label><input id="sNoPeserta" type="text" required placeholder="01-001" class="w-full border rounded-xl p-2" /></div>
         <div><label class="font-semibold">NISN</label><input id="sNisn" type="text" required placeholder="0091234567" class="w-full border rounded-xl p-2" /></div>
         <div><label class="font-semibold">Nama Lengkap Siswa</label><input id="sNama" type="text" required class="w-full border rounded-xl p-2" /></div>
@@ -816,7 +830,7 @@
   </div>
 
   <script>
-    const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbxY3g8k8E1kOpfce6__Ylo33SeTpn0ikOuF0EA-P5ZQiRFwbtxhj0qKable1-38SLxI/exec";
+    const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzrKZqy1jSvlnyhWs3kMAfwd7I_cklPa21nw1auwppfB8YNOeLXrz0abRvaXYBxWM50tw/exec";
 
     const DEFAULT_LOGO_MMT = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
@@ -834,7 +848,7 @@
     `);
 
     let STATE = {
-      webhookUrl: localStorage.getItem('cbt_webhook') || DEFAULT_WEBHOOK,
+      webhookUrl: DEFAULT_WEBHOOK,
       schoolData: {
         name: "SMP MMT KEBUN DALAM",
         npsn: "10808327",
@@ -867,6 +881,42 @@
 
     let monitorInterval = null;
     let timerInterval = null;
+    let pauseCloudSyncUntil = 0;
+
+    function normalizeKelasValue(rawVal, fallback = '7') {
+      const str = String(rawVal || '').toUpperCase().trim();
+      if (!str) return fallback;
+      if (/\bIX\b/.test(str) || str.includes('9')) return '9';
+      if (/\bVIII\b/.test(str) || str.includes('8')) return '8';
+      if (/\bVII\b/.test(str) || str.includes('7')) return '7';
+      return fallback;
+    }
+
+    function getSiswaUniqueKey(s) {
+      const kls = normalizeKelasValue(s.kelas, '7');
+      const idPart = String(s.nisn || s.noPeserta || s.nama || '').trim().toLowerCase();
+      return `${kls}__${idPart}`;
+    }
+
+    function normalizeSiswaArray(list) {
+      if (!Array.isArray(list)) return [];
+      const map = new Map();
+      list.forEach((s, idx) => {
+        if (!s || !s.nama) return;
+        const kls = normalizeKelasValue(s.kelas, '7');
+        const noPes = String(s.noPeserta || `0${kls}-${String(idx + 1).padStart(3, '0')}`).trim();
+        const nisn = String(s.nisn || noPes).trim();
+        const item = {
+          uid: s.uid || `${kls}_${nisn}_${idx}`,
+          noPeserta: noPes,
+          nisn: nisn,
+          nama: String(s.nama).trim(),
+          kelas: kls
+        };
+        map.set(getSiswaUniqueKey(item), item);
+      });
+      return Array.from(map.values());
+    }
 
     function ensureMapelTokens(list) {
       return list.map(m => ({
@@ -886,6 +936,7 @@
 
     // ==================== SINKRONISASI CLOUD SPREADSHEET ====================
     async function syncFromCloud(showAlert = false) {
+      if (!showAlert && Date.now() < pauseCloudSyncUntil) return;
       const badge = document.getElementById('syncBadge');
       if (badge) badge.textContent = "Sinkronisasi...";
       try {
@@ -905,7 +956,12 @@
             };
           }
           if (data.mapelList && data.mapelList.length) STATE.mapelList = ensureMapelTokens(data.mapelList);
-          if (data.siswaList && data.siswaList.length) STATE.siswaList = data.siswaList;
+          if (data.siswaList && data.siswaList.length) {
+            STATE.siswaList = normalizeSiswaArray(data.siswaList);
+          } else {
+            const cache = JSON.parse(localStorage.getItem('cbt_cache') || '{}');
+            if (cache.siswaList && cache.siswaList.length) STATE.siswaList = normalizeSiswaArray(cache.siswaList);
+          }
           if (data.soalList && data.soalList.length) STATE.soalList = data.soalList;
           if (data.hasilList) STATE.hasilList = data.hasilList;
           if (data.liveStatus) STATE.liveStatus = data.liveStatus;
@@ -919,7 +975,7 @@
         const cache = JSON.parse(localStorage.getItem('cbt_cache') || '{}');
         if (cache.schoolData) STATE.schoolData = { ...STATE.schoolData, ...cache.schoolData };
         if (cache.mapelList) STATE.mapelList = ensureMapelTokens(cache.mapelList);
-        if (cache.siswaList) STATE.siswaList = cache.siswaList;
+        if (cache.siswaList) STATE.siswaList = normalizeSiswaArray(cache.siswaList);
         if (cache.soalList) STATE.soalList = cache.soalList;
         if (cache.hasilList) STATE.hasilList = cache.hasilList;
         if (cache.liveStatus) STATE.liveStatus = cache.liveStatus;
@@ -938,6 +994,7 @@
     }
 
     async function postToCloud(payload) {
+      pauseCloudSyncUntil = Date.now() + 20000;
       saveLocalCache();
       try {
         await fetch(STATE.webhookUrl, {
@@ -994,10 +1051,11 @@
 
     // ==================== PORTAL SISWA & VALIDASI TOKEN PER MAPEL & KELAS ====================
     function filterSiswaByKelas() {
-      const kls = document.getElementById('loginKelas').value;
+      const kls = normalizeKelasValue(document.getElementById('loginKelas').value, '');
       const sel = document.getElementById('loginSelectSiswa');
       sel.innerHTML = '<option value="">-- Pilih Nama Anda --</option>';
-      STATE.siswaList.filter(s => String(s.kelas) === String(kls))
+      if (!kls) return;
+      STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === kls)
         .sort((a, b) => a.nama.localeCompare(b.nama))
         .forEach(s => {
           const noPes = s.noPeserta || s.nisn;
@@ -1035,7 +1093,7 @@
 
     function handleSiswaLogin(e) {
       e.preventDefault();
-      const kelas = document.getElementById('loginKelas').value.trim();
+      const kelas = normalizeKelasValue(document.getElementById('loginKelas').value.trim(), '');
       const noPeserta = document.getElementById('loginNoPeserta').value.trim();
       const nisn = document.getElementById('loginNisn').value.trim();
       const nama = document.getElementById('loginNama').value.trim();
@@ -1052,7 +1110,7 @@
         return alert(`TOKEN SALAH!\nToken "${inputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan periksa kembali atau tanyakan Token kepada Pengawas Ruang.`);
       }
 
-      const questions = STATE.soalList.filter(s => String(s.kelas) === String(kelas) && normalizeMapelSoal(s, mapel));
+      const questions = STATE.soalList.filter(s => normalizeKelasValue(s.kelas) === kelas && normalizeMapelSoal(s, mapel));
       if (questions.length === 0) return alert(`Soal untuk ${mapel.name} Kelas ${kelas} belum tersedia di server.`);
 
       const todayKey = new Date().toISOString().slice(0, 10);
@@ -1323,7 +1381,7 @@
     function renderMonitoring() {
       const fKelas = document.getElementById('monFilterKelas').value;
       const fMapel = document.getElementById('monFilterMapel').value;
-      const siswaFiltered = STATE.siswaList.filter(s => fKelas === 'ALL' || String(s.kelas) === fKelas);
+      const siswaFiltered = STATE.siswaList.filter(s => fKelas === 'ALL' || normalizeKelasValue(s.kelas) === fKelas);
       const tbody = document.getElementById('tbodyMonitoring');
       tbody.innerHTML = '';
       let countSedang = 0, countSelesai = 0, countBelum = 0;
@@ -1354,7 +1412,7 @@
       document.getElementById('statBelumLogin').textContent = countBelum;
     }
 
-    // ==================== MENU BARU: STATUS PESERTA PER KELAS & TOKEN ====================
+    // ==================== STATUS PESERTA PER KELAS & TOKEN ====================
     function setStatusKelasTab(kls) {
       STATE.statusTabKelas = String(kls);
       document.querySelectorAll('.skls-tab-btn').forEach(btn => {
@@ -1385,7 +1443,7 @@
       const activeToken = mapelObj ? (mapelObj[`token${kls}`] || `${mapelObj.code}${kls}A`) : '-----';
       document.getElementById('skActiveTokenDisplay').textContent = activeToken;
 
-      const siswaKelas = STATE.siswaList.filter(s => String(s.kelas) === String(kls));
+      const siswaKelas = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === String(kls));
       const tbody = document.getElementById('tbodyStatusKelas');
       tbody.innerHTML = '';
 
@@ -1484,7 +1542,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (!parsed.siswaList || !parsed.soalList) return alert("Format file tidak valid.");
-          STATE.siswaList = parsed.siswaList.map((s, i) => ({ noPeserta: s.noPeserta || `01-${String(i + 1).padStart(3, '0')}`, ...s }));
+          STATE.siswaList = normalizeSiswaArray(parsed.siswaList);
           STATE.soalList = parsed.soalList;
           if (parsed.mapelList) STATE.mapelList = ensureMapelTokens(parsed.mapelList);
           if (parsed.schoolData) STATE.schoolData = { ...STATE.schoolData, ...parsed.schoolData };
@@ -1644,54 +1702,95 @@
       alert(`Token ujian untuk ${STATE.mapelList[idx].name} (Kelas 7, 8, 9) berhasil disimpan!`);
     }
 
-    // ==================== 4. SISWA (UPLOAD EXCEL GABUNG ANTAR KELAS & KARTU TANPA NISN) ====================
+    // ==================== 4. SISWA (UPLOAD 3 KELAS TANPA SALING MENIMPA) ====================
     function downloadTemplateExcelSiswa() {
-      const ws = XLSX.utils.json_to_sheet([
-        { "No Peserta": "01-001", "NISN": "0091234561", "Nama": "Ahmad Fauzi", "Kelas": "7" },
-        { "No Peserta": "02-001", "NISN": "0081234562", "Nama": "Siti Nurhaliza", "Kelas": "8" },
-        { "No Peserta": "03-001", "NISN": "0071234563", "Nama": "Budi Santoso", "Kelas": "9" }
-      ]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Data_Siswa");
-      XLSX.writeFile(wb, "Template_Upload_Siswa_SMP_MMT.xlsx");
+      const ws7 = XLSX.utils.json_to_sheet([
+        { "No Peserta": "07-001", "NISN": "0091234501", "Nama": "Ahmad Fauzi", "Kelas": "7" },
+        { "No Peserta": "07-002", "NISN": "0091234502", "Nama": "Aisyah Putri", "Kelas": "7" }
+      ]);
+      const ws8 = XLSX.utils.json_to_sheet([
+        { "No Peserta": "08-001", "NISN": "0081234501", "Nama": "Siti Nurhaliza", "Kelas": "8" },
+        { "No Peserta": "08-002", "NISN": "0081234502", "Nama": "Dimas Pratama", "Kelas": "8" }
+      ]);
+      const ws9 = XLSX.utils.json_to_sheet([
+        { "No Peserta": "09-001", "NISN": "0071234501", "Nama": "Budi Santoso", "Kelas": "9" },
+        { "No Peserta": "09-002", "NISN": "0071234502", "Nama": "Rina Marlina", "Kelas": "9" }
+      ]);
+      XLSX.utils.book_append_sheet(wb, ws7, "Kelas 7");
+      XLSX.utils.book_append_sheet(wb, ws8, "Kelas 8");
+      XLSX.utils.book_append_sheet(wb, ws9, "Kelas 9");
+      XLSX.writeFile(wb, "Template_Upload_Siswa_3_Kelas_SMP_MMT.xlsx");
+    }
+
+    function extractFieldFlexible(rowObj, candidateKeys) {
+      const keys = Object.keys(rowObj);
+      for (const cand of candidateKeys) {
+        const found = keys.find(k => k.toLowerCase().replace(/[^a-z0-9]/g, '') === cand);
+        if (found !== undefined && String(rowObj[found]).trim() !== '') {
+          return String(rowObj[found]).trim();
+        }
+      }
+      return '';
     }
 
     function handleExcelSiswaUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
+      const targetMode = document.getElementById('uploadTargetKelas').value;
       const reader = new FileReader();
+
       reader.onload = async function(e) {
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const sheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rows = XLSX.utils.sheet_to_json(sheet);
-          if (!rows.length) return alert("File Excel kosong!");
+          let importedAllSheets = [];
 
-          const imported = rows.map((r, idx) => ({
-            noPeserta: String(r['No Peserta'] || r['NO PESERTA'] || r['No_Peserta'] || `01-${String(idx + 1).padStart(3, '0')}`).trim(),
-            nisn: String(r['NISN'] || r['nisn'] || '').trim(),
-            nama: String(r['Nama'] || r['NAMA'] || r['Nama Lengkap'] || '').trim(),
-            kelas: String(r['Kelas'] || r['KELAS'] || '7').replace(/[^789]/g, '') || '7'
-          })).filter(s => s.nama && s.nisn);
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+            const sheetFallbackKelas = normalizeKelasValue(sheetName, '7');
 
-          if (!imported.length) return alert("Pastikan kolom Excel memiliki judul: No Peserta, NISN, Nama, Kelas");
+            rows.forEach((r, idx) => {
+              const nama = extractFieldFlexible(r, ['nama', 'namalengkap', 'namasiswa', 'namapeserta']);
+              if (!nama) return;
+
+              const rawKelas = extractFieldFlexible(r, ['kelas', 'kls', 'rombel', 'tingkat']);
+              const kls = targetMode !== 'AUTO'
+                ? targetMode
+                : normalizeKelasValue(rawKelas, sheetFallbackKelas);
+
+              const noPeserta = extractFieldFlexible(r, ['nopeserta', 'nomorpeserta', 'noujian', 'no'])
+                || `0${kls}-${String(idx + 1).padStart(3, '0')}`;
+              const nisn = extractFieldFlexible(r, ['nisn', 'nis', 'nik', 'id']) || noPeserta;
+
+              importedAllSheets.push({
+                uid: `${kls}_${nisn}_${Date.now()}_${idx}`,
+                noPeserta,
+                nisn,
+                nama,
+                kelas: kls
+              });
+            });
+          });
+
+          if (!importedAllSheets.length) {
+            event.target.value = "";
+            return alert("Data siswa tidak terbaca!\nPastikan tabel Excel memiliki header kolom: No Peserta, NISN, Nama, dan Kelas.");
+          }
 
           const mergedMap = new Map();
-          STATE.siswaList.forEach(s => {
-            const key = String(s.nisn || s.noPeserta).trim();
-            mergedMap.set(key, s);
-          });
-          imported.forEach(s => {
-            const key = String(s.nisn || s.noPeserta).trim();
-            mergedMap.set(key, s);
-          });
+          normalizeSiswaArray(STATE.siswaList).forEach(s => mergedMap.set(getSiswaUniqueKey(s), s));
+          importedAllSheets.forEach(s => mergedMap.set(getSiswaUniqueKey(s), s));
 
           STATE.siswaList = Array.from(mergedMap.values());
           event.target.value = "";
+
+          document.getElementById('siswaFilterKelas').value = 'ALL';
           renderSiswaTable();
+          filterSiswaByKelas();
           renderStatusPerKelas();
-          await saveAllSiswaToCloud();
+          await saveAllSiswaToCloud(true);
         } catch (err) {
           alert("Gagal membaca file Excel: " + err.message);
         }
@@ -1706,19 +1805,32 @@
       if (fKls === 'ALL') {
         STATE.siswaList = [];
       } else {
-        STATE.siswaList = STATE.siswaList.filter(s => String(s.kelas) !== String(fKls));
+        STATE.siswaList = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) !== String(fKls));
       }
       renderSiswaTable();
+      filterSiswaByKelas();
       renderStatusPerKelas();
-      await saveAllSiswaToCloud();
+      await saveAllSiswaToCloud(true);
     }
 
     function renderSiswaTable() {
       const fKls = document.getElementById('siswaFilterKelas').value;
       const cardTitle = document.getElementById('cardExamTitleInput').value || STATE.schoolData.year;
-      const filtered = STATE.siswaList.filter(s => fKls === 'ALL' || String(s.kelas) === fKls);
-      document.getElementById('totalSiswaBadge').textContent = filtered.length;
+
+      const k7Count = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === '7').length;
+      const k8Count = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === '8').length;
+      const k9Count = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === '9').length;
+
+      document.getElementById('countKls7Badge').textContent = k7Count;
+      document.getElementById('countKls8Badge').textContent = k8Count;
+      document.getElementById('countKls9Badge').textContent = k9Count;
       document.getElementById('grandTotalSiswaBadge').textContent = STATE.siswaList.length;
+
+      const filtered = STATE.siswaList
+        .filter(s => fKls === 'ALL' || normalizeKelasValue(s.kelas) === fKls)
+        .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || String(a.noPeserta).localeCompare(String(b.noPeserta)));
+
+      document.getElementById('totalSiswaBadge').textContent = filtered.length;
 
       const tbody = document.getElementById('tbodySiswa');
       const grid = document.getElementById('kartuBarcodeGrid');
@@ -1729,21 +1841,24 @@
       const logoSrc = STATE.schoolData.logo || DEFAULT_LOGO_MMT;
 
       filtered.forEach((s, i) => {
-        const noPes = s.noPeserta || `0${s.kelas}-${String(i + 1).padStart(3, '0')}`;
+        const kls = normalizeKelasValue(s.kelas);
+        const noPes = s.noPeserta || `0${kls}-${String(i + 1).padStart(3, '0')}`;
+        const uKey = encodeURIComponent(getSiswaUniqueKey(s));
+
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5">${i + 1}</td>
             <td class="p-2.5 font-mono font-semibold">${noPes}</td>
             <td class="p-2.5 font-mono">${s.nisn}</td>
             <td class="p-2.5 font-medium">${s.nama}</td>
-            <td class="p-2.5">Kelas ${s.kelas}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold">Kelas ${kls}</span></td>
             <td class="p-2.5 space-x-1">
-              <button onclick="openModalSiswa('${s.nisn}')" class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">Edit</button>
-              <button onclick="deleteSiswa('${s.nisn}')" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-xs font-semibold">Hapus</button>
+              <button onclick="openModalSiswa('${uKey}')" class="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">Edit</button>
+              <button onclick="deleteSiswa('${uKey}')" class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-xs font-semibold">Hapus</button>
             </td>
           </tr>`;
 
-        const qrData = encodeURIComponent(`${appUrl}?no=${noPes}&kelas=${s.kelas}`);
+        const qrData = encodeURIComponent(`${appUrl}?no=${noPes}&kelas=${kls}`);
         grid.innerHTML += `
           <div class="border-2 border-emerald-800 rounded-xl overflow-hidden bg-white shadow-sm break-inside-avoid">
             <div class="bg-emerald-800 text-white px-3 py-2 flex items-center gap-2">
@@ -1758,7 +1873,7 @@
                 <p class="text-[10px] text-slate-500 uppercase font-semibold">Kartu Peserta Ujian</p>
                 <p class="font-bold text-sm text-slate-900 leading-snug">${s.nama}</p>
                 <p class="font-mono text-slate-700">No. Peserta: <b>${noPes}</b></p>
-                <p class="text-slate-700">Kelas: <b>${s.kelas}</b></p>
+                <p class="text-slate-700">Kelas: <b>${kls}</b></p>
               </div>
               <img src="https://api.qrserver.com/v1/create-qr-code/?size=95x95&data=${qrData}" alt="QR" class="w-20 h-20 border p-1 rounded shrink-0" />
             </div>
@@ -1766,56 +1881,68 @@
       });
     }
 
-    function openModalSiswa(nisn) {
+    function openModalSiswa(encodedKey) {
       document.getElementById('modalSiswa').classList.remove('hidden');
-      if (!nisn) {
+      if (!encodedKey) {
         document.getElementById('modalSiswaTitle').textContent = "Tambah Siswa Baru";
-        document.getElementById('sOldNisn').value = "";
+        document.getElementById('sOldUid').value = "";
         document.getElementById('sNoPeserta').value = "";
         document.getElementById('sNisn').value = "";
         document.getElementById('sNama').value = "";
         document.getElementById('sKelas').value = "7";
       } else {
-        const s = STATE.siswaList.find(x => String(x.nisn) === String(nisn));
+        const uKey = decodeURIComponent(encodedKey);
+        const s = STATE.siswaList.find(x => getSiswaUniqueKey(x) === uKey);
+        if (!s) return;
         document.getElementById('modalSiswaTitle').textContent = "Edit Data Siswa";
-        document.getElementById('sOldNisn').value = s.nisn;
+        document.getElementById('sOldUid').value = uKey;
         document.getElementById('sNoPeserta').value = s.noPeserta || '';
         document.getElementById('sNisn').value = s.nisn;
         document.getElementById('sNama').value = s.nama;
-        document.getElementById('sKelas').value = String(s.kelas);
+        document.getElementById('sKelas').value = normalizeKelasValue(s.kelas);
       }
     }
 
     async function saveSiswaForm(e) {
       e.preventDefault();
-      const oldNisn = document.getElementById('sOldNisn').value;
+      const oldKey = document.getElementById('sOldUid').value;
+      const kls = normalizeKelasValue(document.getElementById('sKelas').value);
       const obj = {
+        uid: `${kls}_${document.getElementById('sNisn').value.trim()}_${Date.now()}`,
         noPeserta: document.getElementById('sNoPeserta').value.trim(),
         nisn: document.getElementById('sNisn').value.trim(),
         nama: document.getElementById('sNama').value.trim(),
-        kelas: document.getElementById('sKelas').value
+        kelas: kls
       };
-      if (oldNisn) {
-        const idx = STATE.siswaList.findIndex(x => String(x.nisn) === String(oldNisn));
-        if (idx > -1) STATE.siswaList[idx] = obj;
-      } else {
-        STATE.siswaList.push(obj);
+      if (oldKey) {
+        STATE.siswaList = STATE.siswaList.filter(x => getSiswaUniqueKey(x) !== oldKey);
       }
+      STATE.siswaList.push(obj);
+      STATE.siswaList = normalizeSiswaArray(STATE.siswaList);
       document.getElementById('modalSiswa').classList.add('hidden');
       renderSiswaTable();
+      filterSiswaByKelas();
       renderStatusPerKelas();
-      await saveAllSiswaToCloud();
+      await saveAllSiswaToCloud(true);
     }
 
-    async function saveAllSiswaToCloud() {
+    async function saveAllSiswaToCloud(showMsg = true) {
+      STATE.siswaList = normalizeSiswaArray(STATE.siswaList);
+      const k7 = STATE.siswaList.filter(s => s.kelas === '7').length;
+      const k8 = STATE.siswaList.filter(s => s.kelas === '8').length;
+      const k9 = STATE.siswaList.filter(s => s.kelas === '9').length;
       await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList });
-      alert(`Berhasil menyimpan total ${STATE.siswaList.length} data siswa (Kelas 7, 8, 9) ke Google Spreadsheet!`);
+      if (showMsg) {
+        alert(`Tersimpan!\n• Kelas 7: ${k7} siswa\n• Kelas 8: ${k8} siswa\n• Kelas 9: ${k9} siswa\nTotal Keseluruhan: ${STATE.siswaList.length} siswa.`);
+      }
     }
 
-    async function deleteSiswa(nisn) {
+    async function deleteSiswa(encodedKey) {
       if (!confirm("Hapus data siswa ini?")) return;
-      STATE.siswaList = STATE.siswaList.filter(x => String(x.nisn) !== String(nisn));
+      const uKey = decodeURIComponent(encodedKey);
+      STATE.siswaList = STATE.siswaList.filter(x => getSiswaUniqueKey(x) !== uKey);
       renderSiswaTable();
+      filterSiswaByKelas();
       renderStatusPerKelas();
       await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList });
     }
@@ -1830,7 +1957,7 @@
 
       const tbody = document.getElementById('tbodyAbsensi');
       tbody.innerHTML = '';
-      const siswaKls = STATE.siswaList.filter(s => String(s.kelas) === String(kls));
+      const siswaKls = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === String(kls));
 
       siswaKls.forEach((s, idx) => {
         const log = STATE.liveStatus.find(l => String(l.nisn) === String(s.nisn) && l.mapelId === mapelId);
@@ -2221,7 +2348,7 @@
     function getFilteredHasilList() {
       return STATE.hasilList.filter(h => {
         if (STATE.staffSession && STATE.staffSession.role === 'GURU' && h.mapelId !== STATE.staffSession.mapelId) return false;
-        return STATE.hasilFilterKelas === 'ALL' || String(h.kelas) === STATE.hasilFilterKelas;
+        return STATE.hasilFilterKelas === 'ALL' || normalizeKelasValue(h.kelas) === STATE.hasilFilterKelas;
       });
     }
 
