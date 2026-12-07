@@ -30,7 +30,7 @@
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/30">Memuat Cloud...</span>
+          <span id="syncBadge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/30">Menghubungkan...</span>
           <button id="btnAdminModal" onclick="openLoginStaff()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-medium">Admin / Guru</button>
         </div>
       </div>
@@ -340,7 +340,7 @@
             <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 space-y-3">
               <div>
                 <h3 class="font-bold text-sm text-emerald-900">🔐 Pengaturan Akun Login Admin Utama</h3>
-                <p class="text-[11px] text-emerald-800">Ubah username dan password Admin utama di sini. Informasi login ini disembunyikan dari halaman depan.</p>
+                <p class="text-[11px] text-emerald-800">Ubah username dan password Admin utama di sini.</p>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -535,7 +535,7 @@
               <span class="font-bold text-sm sm:text-base">💾 Penyimpanan Bank Soal Cloud</span>
               <span id="soalDirtyBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100">✅ Tersimpan di Spreadsheet</span>
             </div>
-            <p class="text-xs text-emerald-200">Total Bank Soal di Sistem: <b id="grandTotalSoalTop">0</b> soal • Tekan tombol Simpan di kanan untuk memastikan soal terkunci di Google Spreadsheet.</p>
+            <p class="text-xs text-emerald-200">Total Bank Soal di Sistem: <b id="grandTotalSoalTop">0</b> soal • Tekan tombol Simpan di kanan untuk mengunci soal di Google Spreadsheet.</p>
           </div>
           <button id="btnSaveAllSoalTop" onclick="saveAllSoalToCloud(true)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
             💾 SIMPAN BANK SOAL KE SPREADSHEET
@@ -850,7 +850,9 @@
   </div>
 
   <script>
+    // URL WEB APP GOOGLE APPS SCRIPT SUDAH DITANAMKAN LANGSUNG & TERKUNCI
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzrKZqy1jSvlnyhWs3kMAfwd7I_cklPa21nw1auwppfB8YNOeLXrz0abRvaXYBxWM50tw/exec";
+    localStorage.setItem('cbt_webhook', DEFAULT_WEBHOOK);
 
     const DEFAULT_LOGO_MMT = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
@@ -868,7 +870,7 @@
     `);
 
     let STATE = {
-      webhookUrl: localStorage.getItem('cbt_webhook') || DEFAULT_WEBHOOK,
+      webhookUrl: DEFAULT_WEBHOOK,
       schoolData: {
         name: "SMP MMT KEBUN DALAM",
         npsn: "10808327",
@@ -1048,11 +1050,17 @@
     async function syncFromCloud(showAlert = false) {
       if (!showAlert && (Date.now() < pauseCloudSyncUntil || soalHasUnsavedChanges)) return;
       const badge = document.getElementById('syncBadge');
-      if (badge) badge.textContent = "Sinkronisasi...";
+      if (badge) badge.textContent = "Menghubungkan...";
+      const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
       try {
-        const res = await fetch(STATE.webhookUrl + "?action=getAll&t=" + Date.now());
-        const data = await res.json();
-        if (data.status === 'ok') {
+        const res = await fetch(targetUrl + "?action=getAll&t=" + Date.now(), {
+          method: 'GET',
+          redirect: 'follow',
+          cache: 'no-store'
+        });
+        const textData = await res.text();
+        const data = JSON.parse(textData);
+        if (data && data.status === 'ok') {
           const localLogo = localStorage.getItem('cbt_logo') || DEFAULT_LOGO_MMT;
           const localAdminU = localStorage.getItem('cbt_admin_user') || "admin";
           const localAdminP = localStorage.getItem('cbt_admin_pass') || "admin123";
@@ -1088,11 +1096,17 @@
           if (Array.isArray(data.liveStatus)) STATE.liveStatus = data.liveStatus;
 
           saveLocalCache();
-          if (badge) badge.textContent = "● Terhubung Cloud";
+          if (badge) {
+            badge.className = "text-xs px-2.5 py-1 rounded-full bg-emerald-600 text-white font-bold border border-emerald-300";
+            badge.textContent = "● Terhubung Cloud";
+          }
           refreshAllUI();
-          if (showAlert) alert("Data terbaru berhasil disinkronkan dari Google Spreadsheet!");
+          if (showAlert) alert("Berhasil terhubung dan sinkron dengan Google Spreadsheet!");
+        } else {
+          throw new Error("Respon server tidak valid");
         }
       } catch (err) {
+        console.warn("Gagal fetch cloud:", err);
         const cache = JSON.parse(localStorage.getItem('cbt_cache') || '{}');
         if (cache.schoolData) STATE.schoolData = { ...STATE.schoolData, ...cache.schoolData };
         if (cache.mapelList) STATE.mapelList = ensureMapelTokens(cache.mapelList);
@@ -1100,8 +1114,12 @@
         if (cache.soalList && STATE.soalList.length === 0) STATE.soalList = cache.soalList;
         if (cache.hasilList) STATE.hasilList = cache.hasilList;
         if (cache.liveStatus) STATE.liveStatus = cache.liveStatus;
-        if (badge) badge.textContent = "● Mode Lokal";
+        if (badge) {
+          badge.className = "text-xs px-2.5 py-1 rounded-full bg-amber-600 text-white font-bold";
+          badge.textContent = "● Mode Lokal";
+        }
         refreshAllUI();
+        if (showAlert) alert("Belum terhubung ke Cloud (Masih Mode Lokal). Pastikan deployment Apps Script disetel ke 'Siapa saja' (Anyone).");
       }
     }
 
@@ -1119,8 +1137,9 @@
     async function postToCloud(payload, lockSeconds = 20) {
       pauseCloudSyncUntil = Date.now() + (lockSeconds * 1000);
       saveLocalCache();
+      const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
       try {
-        await fetch(STATE.webhookUrl, {
+        await fetch(targetUrl, {
           method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain' },
           body: JSON.stringify(payload)
@@ -1654,7 +1673,7 @@
       document.getElementById('profHeadmaster').value = STATE.schoolData.headmaster || '';
       document.getElementById('profNip').value = STATE.schoolData.nip || '';
       document.getElementById('profYear').value = STATE.schoolData.year || '';
-      document.getElementById('inputWebhookUrl').value = STATE.webhookUrl;
+      document.getElementById('inputWebhookUrl').value = STATE.webhookUrl || DEFAULT_WEBHOOK;
     }
 
     async function saveProfilSekolah(e) {
@@ -1670,8 +1689,9 @@
         nip: document.getElementById('profNip').value.trim(),
         year: document.getElementById('profYear').value.trim()
       };
-      const newUrl = document.getElementById('inputWebhookUrl').value.trim();
-      if (newUrl) { STATE.webhookUrl = newUrl; localStorage.setItem('cbt_webhook', newUrl); }
+      const newUrl = document.getElementById('inputWebhookUrl').value.trim() || DEFAULT_WEBHOOK;
+      STATE.webhookUrl = newUrl;
+      localStorage.setItem('cbt_webhook', newUrl);
 
       await postToCloud({ action: 'syncDatabase', schoolData: STATE.schoolData }, 15);
       refreshAllUI();
@@ -2433,7 +2453,6 @@
             return alert("Tidak ada soal terbaca!\nPastikan setiap soal diawali nomor seperti: 1. Pertanyaan...");
           }
 
-          // Masukkan ke STATE & kunci sinkronisasi otomatis sementara mengirim
           STATE.soalList = [...importedList.reverse(), ...STATE.soalList];
           document.getElementById('soalFilterMapel').value = mapelId;
           document.getElementById('soalFilterKelas').value = kelas;
