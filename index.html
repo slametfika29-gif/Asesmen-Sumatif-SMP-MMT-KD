@@ -853,7 +853,7 @@
     `);
 
     let STATE = {
-      webhookUrl: DEFAULT_WEBHOOK,
+      webhookUrl: localStorage.getItem('cbt_webhook') || DEFAULT_WEBHOOK,
       schoolData: {
         name: "SMP MMT KEBUN DALAM",
         npsn: "10808327",
@@ -897,7 +897,6 @@
       return fallback;
     }
 
-    // Helper normalisasi ID/NISN (menghilangkan nol di depan & spasi agar tetap cocok antara Spreadsheet & Browser)
     function normId(val) {
       return String(val || '').trim().replace(/^0+/, '').toLowerCase();
     }
@@ -939,7 +938,6 @@
       return false;
     }
 
-    // Gabungkan status dari liveStatus dan hasilList agar siswa yang sudah selesai selalu terbaca
     function getStudentExamState(siswa, mapelId) {
       const matchedHasil = STATE.hasilList.filter(h => isSameStudentRecord(siswa, h) && isSameMapelRecord(mapelId, h));
       const latestHasil = matchedHasil[matchedHasil.length - 1];
@@ -1569,15 +1567,15 @@
       document.getElementById('skStatNotYet').textContent = cntNotYet;
     }
 
-    function resetStudentStatus(encNisn, encNama, mapelId) {
+    async function resetStudentStatus(encNisn, encNama, mapelId) {
       const nisn = decodeURIComponent(encNisn);
       const nama = decodeURIComponent(encNama);
       if (!confirm(`Reset status ujian untuk ${nama} pada mata pelajaran ini?`)) return;
       const dummySiswa = { nisn, nama };
       STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(dummySiswa, l) && isSameMapelRecord(mapelId, l)));
-      saveLocalCache();
       renderStatusPerKelas();
       renderMonitoring();
+      await postToCloud({ action: 'resetLiveStatus', nisn, mapelId });
     }
 
     // ==================== 2. PROFIL, AKUN ADMIN & SINKRONISASI SHEET ====================
@@ -2492,12 +2490,13 @@
       STATE.hasilList = STATE.hasilList.filter(x => String(x.id) !== String(id));
       if (target) {
         STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(target, l) && isSameMapelRecord(target.mapelId, l)));
+        await postToCloud({ action: 'resetLiveStatus', nisn: target.nisn, mapelId: target.mapelId });
       }
       renderHasilTable();
       renderStatusPerKelas();
       renderMonitoring();
-      await postToCloud({ action: 'deleteHasil', id: id, hasilList: STATE.hasilList });
-      alert("Data hasil nilai berhasil dihapus!");
+      await postToCloud({ action: 'deleteHasil', id: id });
+      alert("Data hasil nilai berhasil dihapus permanen dari Spreadsheet!");
     }
 
     async function deleteHasilBySelectedFilter() {
@@ -2517,8 +2516,8 @@
       renderHasilTable();
       renderStatusPerKelas();
       renderMonitoring();
-      await postToCloud({ action: 'deleteHasilBulk', ids: Array.from(deleteIds), hasilList: STATE.hasilList });
-      alert(`Berhasil menghapus ${toDelete.length} data hasil nilai pada ${label}!`);
+      await postToCloud({ action: 'deleteHasilBulk', ids: Array.from(deleteIds) });
+      alert(`Berhasil menghapus ${toDelete.length} data hasil nilai pada ${label} secara permanen!`);
     }
 
     async function saveHasilChangesToCloud() {
