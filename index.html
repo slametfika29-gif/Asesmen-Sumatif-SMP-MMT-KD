@@ -260,6 +260,7 @@
               <p class="text-xs text-slate-500">Pilih kelas dan mata pelajaran untuk melihat Token Ujian ruang serta status pengerjaan siswa</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="syncFromCloud(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
               <button onclick="setStatusKelasTab('7')" data-skls="7" class="skls-tab-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Kelas 7</button>
               <button onclick="setStatusKelasTab('8')" data-skls="8" class="skls-tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 8</button>
               <button onclick="setStatusKelasTab('9')" data-skls="9" class="skls-tab-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 9</button>
@@ -316,6 +317,7 @@
                   <th class="p-2.5 text-center">Progres Soal</th>
                   <th class="p-2.5 text-center">Pelanggaran</th>
                   <th class="p-2.5">Waktu Update</th>
+                  <th class="p-2.5 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbodyStatusKelas" class="divide-y divide-slate-200"></tbody>
@@ -706,25 +708,28 @@
         </div>
       </div>
 
-      <!-- MENU 10: SPREADSHEET HASIL NILAI (PER KELAS) -->
+      <!-- MENU 10: SPREADSHEET HASIL NILAI (PER KELAS + TOMBOL HAPUS) -->
       <div id="menu-nilai" class="admin-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Spreadsheet Hasil Nilai Siswa</h2>
-              <p class="text-xs text-slate-500">Pilih tombol kelas di bawah untuk melihat dan mengunduh rekap nilai per kelas</p>
+              <p class="text-xs text-slate-500">Pilih tombol kelas di bawah untuk melihat, mengedit, menghapus, atau mengunduh rekap nilai</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="saveHasilChangesToCloud()" class="bg-blue-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan Perubahan Nilai</button>
-              <button onclick="exportHasilCSV()" class="bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">⬇ Unduh Excel Kelas Terpilih</button>
+              <button onclick="saveHasilChangesToCloud()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan ke Spreadsheet</button>
+              <button onclick="exportHasilCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">⬇ Unduh Excel Kelas Terpilih</button>
             </div>
           </div>
 
-          <div class="flex flex-wrap gap-2 border-b pb-3">
-            <button onclick="setHasilKelasFilter('ALL')" data-hk="ALL" class="hasil-kls-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Semua Kelas</button>
-            <button onclick="setHasilKelasFilter('7')" data-hk="7" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 7</button>
-            <button onclick="setHasilKelasFilter('8')" data-hk="8" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 8</button>
-            <button onclick="setHasilKelasFilter('9')" data-hk="9" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 9</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setHasilKelasFilter('ALL')" data-hk="ALL" class="hasil-kls-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Semua Kelas</button>
+              <button onclick="setHasilKelasFilter('7')" data-hk="7" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 7</button>
+              <button onclick="setHasilKelasFilter('8')" data-hk="8" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 8</button>
+              <button onclick="setHasilKelasFilter('9')" data-hk="9" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 9</button>
+            </div>
+            <button onclick="deleteHasilBySelectedFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl">🗑️ Hapus Semua Hasil Kelas Terpilih</button>
           </div>
 
           <div class="overflow-x-auto">
@@ -892,6 +897,82 @@
       return fallback;
     }
 
+    // Helper normalisasi ID/NISN (menghilangkan nol di depan & spasi agar tetap cocok antara Spreadsheet & Browser)
+    function normId(val) {
+      return String(val || '').trim().replace(/^0+/, '').toLowerCase();
+    }
+
+    function normName(val) {
+      return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function isSameStudentRecord(siswa, record) {
+      if (!siswa || !record) return false;
+      const sNisn = normId(siswa.nisn);
+      const rNisn = normId(record.nisn);
+      if (sNisn && rNisn && sNisn === rNisn) return true;
+
+      const sNo = normId(siswa.noPeserta);
+      const rNo = normId(record.noPeserta);
+      if (sNo && rNo && sNo === rNo) return true;
+
+      const sName = normName(siswa.nama);
+      const rName = normName(record.nama);
+      const sKls = normalizeKelasValue(siswa.kelas, '');
+      const rKls = normalizeKelasValue(record.kelas, '');
+      if (sName && rName && sName === rName && (!sKls || !rKls || sKls === rKls)) return true;
+
+      return false;
+    }
+
+    function isSameMapelRecord(mapelId, record) {
+      if (!mapelId || mapelId === 'ALL') return true;
+      const targetId = String(mapelId).toUpperCase().trim();
+      const recId = String(record.mapelId || '').toUpperCase().trim();
+      if (recId === targetId) return true;
+      const mObj = STATE.mapelList.find(m => m.id === mapelId);
+      if (mObj) {
+        const mCode = String(mObj.code || '').toUpperCase();
+        if (recId === mCode || recId.startsWith(mCode + '_') || recId.startsWith(mCode + ' ')) return true;
+        if (normName(record.mapelName) === normName(mObj.name)) return true;
+      }
+      return false;
+    }
+
+    // Gabungkan status dari liveStatus dan hasilList agar siswa yang sudah selesai selalu terbaca
+    function getStudentExamState(siswa, mapelId) {
+      const matchedHasil = STATE.hasilList.filter(h => isSameStudentRecord(siswa, h) && isSameMapelRecord(mapelId, h));
+      const latestHasil = matchedHasil[matchedHasil.length - 1];
+
+      const matchedLogs = STATE.liveStatus.filter(l => isSameStudentRecord(siswa, l) && isSameMapelRecord(mapelId, l));
+      const latestLog = matchedLogs[matchedLogs.length - 1];
+
+      if (latestHasil) {
+        return {
+          state: 'DONE',
+          mapelName: latestHasil.mapelName || (latestLog && latestLog.mapelName) || '-',
+          statusText: latestHasil.status || 'Selesai Normal',
+          progress: `${latestHasil.benar + latestHasil.salah}/${latestHasil.totalPG || (latestHasil.benar + latestHasil.salah)} (Skor: ${latestHasil.skor})`,
+          cheatCount: latestHasil.cheatCount || (latestLog && latestLog.cheatCount) || 0,
+          lastUpdate: latestHasil.timestamp || (latestLog && latestLog.lastUpdate) || '-'
+        };
+      }
+
+      if (latestLog) {
+        const isDone = String(latestLog.status || '').toLowerCase().includes('selesai');
+        return {
+          state: isDone ? 'DONE' : 'WORKING',
+          mapelName: latestLog.mapelName || '-',
+          statusText: latestLog.status || 'Sedang Mengerjakan',
+          progress: latestLog.progress || '-',
+          cheatCount: latestLog.cheatCount || 0,
+          lastUpdate: latestLog.lastUpdate || '-'
+        };
+      }
+
+      return { state: 'NOT_YET', mapelName: '-', statusText: 'Belum Login', progress: '-', cheatCount: 0, lastUpdate: '-' };
+    }
+
     function getSiswaUniqueKey(s) {
       const kls = normalizeKelasValue(s.kelas, '7');
       const idPart = String(s.nisn || s.noPeserta || s.nama || '').trim().toLowerCase();
@@ -963,8 +1044,8 @@
             if (cache.siswaList && cache.siswaList.length) STATE.siswaList = normalizeSiswaArray(cache.siswaList);
           }
           if (data.soalList && data.soalList.length) STATE.soalList = data.soalList;
-          if (data.hasilList) STATE.hasilList = data.hasilList;
-          if (data.liveStatus) STATE.liveStatus = data.liveStatus;
+          if (Array.isArray(data.hasilList)) STATE.hasilList = data.hasilList;
+          if (Array.isArray(data.liveStatus)) STATE.liveStatus = data.liveStatus;
 
           saveLocalCache();
           if (badge) badge.textContent = "● Terhubung Cloud";
@@ -994,7 +1075,7 @@
     }
 
     async function postToCloud(payload) {
-      pauseCloudSyncUntil = Date.now() + 20000;
+      pauseCloudSyncUntil = Date.now() + 15000;
       saveLocalCache();
       try {
         await fetch(STATE.webhookUrl, {
@@ -1124,14 +1205,13 @@
 
       enterFullscreenLock();
 
-      postToCloud({
-        action: 'updateStatus',
-        data: {
-          key: `${todayKey}_${mapel.id}_${nisn}`, dateKey: todayKey, noPeserta, nisn, nama, kelas,
-          mapelId: mapel.id, mapelName: mapel.name, status: 'Sedang Mengerjakan',
-          progress: `0/${questions.length}`, cheatCount: 0, lastUpdate: loginTime
-        }
-      });
+      const statusPayload = {
+        key: `${todayKey}_${mapel.id}_${nisn}`, dateKey: todayKey, noPeserta, nisn, nama, kelas,
+        mapelId: mapel.id, mapelName: mapel.name, status: 'Sedang Mengerjakan',
+        progress: `0/${questions.length}`, cheatCount: 0, lastUpdate: loginTime
+      };
+      STATE.liveStatus.push(statusPayload);
+      postToCloud({ action: 'updateStatus', data: statusPayload });
 
       document.getElementById('viewLoginSiswa').classList.add('hidden');
       document.getElementById('viewExam').classList.remove('hidden');
@@ -1232,7 +1312,7 @@
       const ex = STATE.examSession;
       ex.answers[ex.questions[ex.currentIndex].id] = opt;
       renderQuestion();
-      if (Object.keys(ex.answers).length % 5 === 0) reportLiveProgress();
+      if (Object.keys(ex.answers).length % 3 === 0 || Object.keys(ex.answers).length === 1) reportLiveProgress();
     }
 
     function saveEssayAnswer(val) {
@@ -1261,15 +1341,14 @@
     function reportLiveProgress() {
       const ex = STATE.examSession;
       if (!ex) return;
-      postToCloud({
-        action: 'updateStatus',
-        data: {
-          key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
-          nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: 'Sedang Mengerjakan',
-          progress: `${Object.keys(ex.answers).length}/${ex.questions.length}`, cheatCount: ex.cheatCount,
-          lastUpdate: new Date().toLocaleTimeString('id-ID')
-        }
-      });
+      const statusPayload = {
+        key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
+        nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: 'Sedang Mengerjakan',
+        progress: `${Object.keys(ex.answers).length}/${ex.questions.length}`, cheatCount: ex.cheatCount,
+        lastUpdate: new Date().toLocaleTimeString('id-ID')
+      };
+      STATE.liveStatus.push(statusPayload);
+      postToCloud({ action: 'updateStatus', data: statusPayload });
     }
 
     function confirmFinishExam() {
@@ -1300,6 +1379,7 @@
         status: isTimeout ? 'Selesai (Otomatis)' : 'Selesai Normal'
       };
       STATE.examSession = null;
+      STATE.hasilList.push(payloadHasil);
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       await postToCloud({ action: 'submitHasil', data: payloadHasil });
       alert(`Ujian Selesai!\nNama: ${payloadHasil.nama}\nBenar PG: ${benar}/${totalPG}\nSkor Sementara: ${skor}`);
@@ -1348,6 +1428,7 @@
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
+        const prevVal = el.value;
         const allowAll = (STATE.staffSession.role === 'ADMIN' && (id === 'monFilterMapel' || id === 'soalFilterMapel'));
         el.innerHTML = allowAll ? '<option value="ALL">Semua Mata Pelajaran</option>' : '';
         STATE.mapelList.forEach(m => {
@@ -1355,6 +1436,7 @@
             el.innerHTML += `<option value="${m.id}">${m.name} (${m.code})</option>`;
           }
         });
+        if (prevVal && Array.from(el.options).some(o => o.value === prevVal)) el.value = prevVal;
       });
       loadTokenBoxValues();
     }
@@ -1375,6 +1457,7 @@
       if (menuName === 'berita') updateBeritaAcaraPreview();
       if (menuName === 'sk') updateSkPreview();
       if (menuName === 'absensi') renderAbsensi();
+      if (menuName === 'nilai') renderHasilTable();
     }
 
     // ==================== 1. DASBOR MONITORING ====================
@@ -1387,23 +1470,20 @@
       let countSedang = 0, countSelesai = 0, countBelum = 0;
 
       siswaFiltered.forEach(s => {
-        const logs = STATE.liveStatus.filter(l => String(l.nisn) === String(s.nisn) && (fMapel === 'ALL' || l.mapelId === fMapel));
-        const latest = logs[logs.length - 1];
+        const info = getStudentExamState(s, fMapel);
         let statusBadge = '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold">Belum Login</span>';
-        let mapelTxt = '-', progTxt = '-', cheatTxt = '0', updTxt = '-';
 
-        if (latest) {
-          mapelTxt = latest.mapelName; progTxt = latest.progress || '-'; cheatTxt = latest.cheatCount || 0; updTxt = latest.lastUpdate || '-';
-          if (String(latest.status).includes('Selesai')) {
-            countSelesai++;
-            statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">${latest.status}</span>`;
-          } else {
-            countSedang++;
-            statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">● ${latest.status}</span>`;
-          }
-        } else countBelum++;
+        if (info.state === 'DONE') {
+          countSelesai++;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-semibold">✅ ${info.statusText}</span>`;
+        } else if (info.state === 'WORKING') {
+          countSedang++;
+          statusBadge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">● ${info.statusText}</span>`;
+        } else {
+          countBelum++;
+        }
 
-        tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-mono">${s.noPeserta || s.nisn}</td><td class="p-3 font-medium">${s.nama}</td><td class="p-3">Kelas ${s.kelas}</td><td class="p-3">${mapelTxt}</td><td class="p-3">${statusBadge}</td><td class="p-3 font-mono">${progTxt}</td><td class="p-3 font-bold ${Number(cheatTxt) > 0 ? 'text-rose-600' : 'text-slate-500'}">${cheatTxt}x</td><td class="p-3 text-slate-500">${updTxt}</td></tr>`;
+        tbody.innerHTML += `<tr class="hover:bg-slate-50"><td class="p-3 font-mono">${s.noPeserta || s.nisn}</td><td class="p-3 font-medium">${s.nama}</td><td class="p-3">Kelas ${s.kelas}</td><td class="p-3">${info.mapelName}</td><td class="p-3">${statusBadge}</td><td class="p-3 font-mono">${info.progress}</td><td class="p-3 font-bold ${Number(info.cheatCount) > 0 ? 'text-rose-600' : 'text-slate-500'}">${info.cheatCount}x</td><td class="p-3 text-slate-500">${info.lastUpdate}</td></tr>`;
       });
 
       document.getElementById('statTotalSiswa').textContent = siswaFiltered.length;
@@ -1433,7 +1513,10 @@
     function renderStatusPerKelas() {
       const kls = STATE.statusTabKelas || '7';
       const mapelSel = document.getElementById('skMapelSelect');
-      if (!mapelSel || !mapelSel.value) return;
+      if (!mapelSel) return;
+      if (!mapelSel.value && STATE.mapelList.length > 0) {
+        mapelSel.value = STATE.mapelList[0].id;
+      }
       const mapelId = mapelSel.value;
       const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
 
@@ -1450,25 +1533,22 @@
       let cntWorking = 0, cntDone = 0, cntNotYet = 0;
 
       siswaKelas.forEach((s, idx) => {
-        const logs = STATE.liveStatus.filter(l => String(l.nisn) === String(s.nisn) && l.mapelId === mapelId);
-        const latest = logs[logs.length - 1];
+        const info = getStudentExamState(s, mapelId);
         let badge = '<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 font-semibold">⚪ Belum Login</span>';
-        let prog = '-', cheat = '0', upd = '-';
 
-        if (latest) {
-          prog = latest.progress || '-';
-          cheat = latest.cheatCount || 0;
-          upd = latest.lastUpdate || '-';
-          if (String(latest.status).includes('Selesai')) {
-            cntDone++;
-            badge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ Sudah Selesai</span>`;
-          } else {
-            cntWorking++;
-            badge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">⏳ Sedang Mengerjakan</span>`;
-          }
+        if (info.state === 'DONE') {
+          cntDone++;
+          badge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold">✅ Sudah Selesai</span>`;
+        } else if (info.state === 'WORKING') {
+          cntWorking++;
+          badge = `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-bold">⏳ Sedang Mengerjakan</span>`;
         } else {
           cntNotYet++;
         }
+
+        const resetBtn = info.state !== 'NOT_YET'
+          ? `<button onclick="resetStudentStatus('${encodeURIComponent(s.nisn)}', '${encodeURIComponent(s.nama)}', '${mapelId}')" class="bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-700 px-2 py-1 rounded text-[11px] font-semibold">Reset</button>`
+          : '-';
 
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
@@ -1476,9 +1556,10 @@
             <td class="p-2.5 font-mono font-semibold">${s.noPeserta || s.nisn}</td>
             <td class="p-2.5 font-medium">${s.nama}</td>
             <td class="p-2.5">${badge}</td>
-            <td class="p-2.5 text-center font-mono font-semibold">${prog}</td>
-            <td class="p-2.5 text-center font-bold ${Number(cheat) > 0 ? 'text-rose-600' : 'text-slate-400'}">${cheat}x</td>
-            <td class="p-2.5 text-slate-500">${upd}</td>
+            <td class="p-2.5 text-center font-mono font-semibold">${info.progress}</td>
+            <td class="p-2.5 text-center font-bold ${Number(info.cheatCount) > 0 ? 'text-rose-600' : 'text-slate-400'}">${info.cheatCount}x</td>
+            <td class="p-2.5 text-slate-500">${info.lastUpdate}</td>
+            <td class="p-2.5 text-center">${resetBtn}</td>
           </tr>`;
       });
 
@@ -1486,6 +1567,17 @@
       document.getElementById('skStatWorking').textContent = cntWorking;
       document.getElementById('skStatDone').textContent = cntDone;
       document.getElementById('skStatNotYet').textContent = cntNotYet;
+    }
+
+    function resetStudentStatus(encNisn, encNama, mapelId) {
+      const nisn = decodeURIComponent(encNisn);
+      const nama = decodeURIComponent(encNama);
+      if (!confirm(`Reset status ujian untuk ${nama} pada mata pelajaran ini?`)) return;
+      const dummySiswa = { nisn, nama };
+      STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(dummySiswa, l) && isSameMapelRecord(mapelId, l)));
+      saveLocalCache();
+      renderStatusPerKelas();
+      renderMonitoring();
     }
 
     // ==================== 2. PROFIL, AKUN ADMIN & SINKRONISASI SHEET ====================
@@ -1960,8 +2052,8 @@
       const siswaKls = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === String(kls));
 
       siswaKls.forEach((s, idx) => {
-        const log = STATE.liveStatus.find(l => String(l.nisn) === String(s.nisn) && l.mapelId === mapelId);
-        const hadir = Boolean(log);
+        const info = getStudentExamState(s, mapelId);
+        const hadir = info.state !== 'NOT_YET';
         tbody.innerHTML += `
           <tr>
             <td class="border border-slate-400 p-2 text-center">${idx + 1}</td>
@@ -1974,7 +2066,7 @@
                 <option value="ALPA" ${!hadir ? 'selected' : ''}>BELUM HADIR / ALPA</option>
               </select>
             </td>
-            <td class="border border-slate-400 p-2 text-center font-mono">${log ? log.lastUpdate : '-'}</td>
+            <td class="border border-slate-400 p-2 text-center font-mono">${hadir ? info.lastUpdate : '-'}</td>
           </tr>`;
       });
     }
@@ -1989,7 +2081,8 @@
           progress: '-', cheatCount: 0, lastUpdate: new Date().toLocaleTimeString('id-ID')
         });
       } else {
-        STATE.liveStatus = STATE.liveStatus.filter(l => !(String(l.nisn) === String(nisn) && l.mapelId === mapelId));
+        const dummy = { nisn, nama, kelas };
+        STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(dummy, l) && isSameMapelRecord(mapelId, l)));
       }
       renderAbsensi();
     }
@@ -2334,7 +2427,7 @@
       } catch (e) { alert("Gagal membuat link pendek otomatis."); }
     }
 
-    // ==================== 10. SPREADSHEET HASIL NILAI PER KELAS ====================
+    // ==================== 10. SPREADSHEET HASIL NILAI (PER KELAS + HAPUS) ====================
     function setHasilKelasFilter(kls) {
       STATE.hasilFilterKelas = kls;
       document.querySelectorAll('.hasil-kls-btn').forEach(btn => {
@@ -2355,7 +2448,8 @@
     function renderHasilTable() {
       const tbody = document.getElementById('tbodyHasil');
       tbody.innerHTML = '';
-      getFilteredHasilList().slice().reverse().forEach(h => {
+      getFilteredHasilList().slice().reverse().forEach((h, revIdx) => {
+        const safeId = encodeURIComponent(String(h.id || `${h.nisn}_${h.mapelId}_${revIdx}`));
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
             <td class="p-2.5 text-slate-500">${h.timestamp}</td>
@@ -2365,12 +2459,16 @@
             <td class="p-2.5">${h.mapelName}</td>
             <td class="p-2.5">${h.benar} / ${h.salah}</td>
             <td class="p-2.5 font-bold text-emerald-700">${h.skor}</td>
-            <td class="p-2.5"><button onclick="viewEssayDetail('${h.id}')" class="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded font-semibold">Edit Nilai / Esai</button></td>
+            <td class="p-2.5 space-x-1 whitespace-nowrap">
+              <button onclick="viewEssayDetail('${safeId}')" class="text-xs bg-blue-100 hover:bg-blue-200 text-blue-700 px-2.5 py-1 rounded font-semibold">Edit / Esai</button>
+              <button onclick="deleteHasilRow('${safeId}')" class="text-xs bg-rose-100 hover:bg-rose-200 text-rose-700 px-2.5 py-1 rounded font-semibold">Hapus</button>
+            </td>
           </tr>`;
       });
     }
 
-    function viewEssayDetail(id) {
+    function viewEssayDetail(encodedId) {
+      const id = decodeURIComponent(encodedId);
       const h = STATE.hasilList.find(x => String(x.id) === String(id));
       if (!h) return;
       let msg = `DETAIL NILAI - ${h.nama} (${h.mapelName})\nSkor saat ini: ${h.skor}\n\n`;
@@ -2385,8 +2483,46 @@
       }
     }
 
+    async function deleteHasilRow(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      const target = STATE.hasilList.find(x => String(x.id) === String(id));
+      const label = target ? `${target.nama} (${target.mapelName})` : 'baris nilai ini';
+      if (!confirm(`Yakin ingin menghapus hasil nilai ${label}?`)) return;
+
+      STATE.hasilList = STATE.hasilList.filter(x => String(x.id) !== String(id));
+      if (target) {
+        STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(target, l) && isSameMapelRecord(target.mapelId, l)));
+      }
+      renderHasilTable();
+      renderStatusPerKelas();
+      renderMonitoring();
+      await postToCloud({ action: 'deleteHasil', id: id, hasilList: STATE.hasilList });
+      alert("Data hasil nilai berhasil dihapus!");
+    }
+
+    async function deleteHasilBySelectedFilter() {
+      const kls = STATE.hasilFilterKelas;
+      const label = kls === 'ALL' ? 'SEMUA KELAS (7, 8, dan 9)' : `KELAS ${kls}`;
+      if (!confirm(`PERINGATAN!\nYakin ingin menghapus SEMUA data hasil nilai pada ${label}?`)) return;
+
+      const toDelete = getFilteredHasilList();
+      if (!toDelete.length) return alert("Tidak ada data hasil nilai untuk dihapus.");
+      const deleteIds = new Set(toDelete.map(x => String(x.id)));
+
+      STATE.hasilList = STATE.hasilList.filter(x => !deleteIds.has(String(x.id)));
+      toDelete.forEach(target => {
+        STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(target, l) && isSameMapelRecord(target.mapelId, l)));
+      });
+
+      renderHasilTable();
+      renderStatusPerKelas();
+      renderMonitoring();
+      await postToCloud({ action: 'deleteHasilBulk', ids: Array.from(deleteIds), hasilList: STATE.hasilList });
+      alert(`Berhasil menghapus ${toDelete.length} data hasil nilai pada ${label}!`);
+    }
+
     async function saveHasilChangesToCloud() {
-      saveLocalCache();
+      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList });
       alert("Perubahan rekap nilai berhasil disimpan ke Spreadsheet!");
     }
 
