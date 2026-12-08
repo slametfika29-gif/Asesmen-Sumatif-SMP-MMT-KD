@@ -86,11 +86,11 @@
               <input id="loginToken" type="text" required placeholder="Contoh: PAI7A" autocomplete="off" class="w-full border-2 border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase tracking-widest text-center bg-emerald-50/40 focus:ring-2 focus:ring-emerald-600 outline-none" />
             </div>
             <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 space-y-1">
-              <p class="font-bold">⚠️ Sistem Keamanan & Anti-Kecurangan Aktif:</p>
+              <p class="font-bold">⚠️ Sistem Keamanan & Pemulihan Otomatis Aktif:</p>
               <p>• Mintalah <b>Token Ujian</b> kepada Pengawas Ruang sebelum memulai.</p>
-              <p>• Setelah menekan tombol mulai, layar akan dikunci dalam mode ujian. Pelanggaran keluar halaman 3x otomatis menghentikan ujian.</p>
+              <p>• Jawaban tersimpan otomatis. Jika jaringan putus atau keluar tidak sengaja sebelum selesai, silakan masuk kembali untuk melanjutkan soal terakhir tanpa mengulang dari nomor 1.</p>
             </div>
-            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">MULAI MENGERJAKAN UJIAN</button>
+            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">MULAI / LANJUTKAN UJIAN</button>
           </form>
         </div>
       </section>
@@ -251,13 +251,13 @@
         </div>
       </div>
 
-      <!-- MENU: STATUS PESERTA PER KELAS & TOKEN -->
+      <!-- MENU: STATUS PESERTA PER KELAS & TOKEN (DILENGKAPI GANTI TOKEN MANUAL & OTOMATIS) -->
       <div id="menu-status_kelas" class="admin-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Status Peserta Per Kelas & Token Ujian Aktif</h2>
-              <p class="text-xs text-slate-500">Pilih kelas dan mata pelajaran untuk melihat Token Ujian ruang serta status pengerjaan siswa</p>
+              <p class="text-xs text-slate-500">Pilih kelas dan mata pelajaran untuk mengatur Token (Manual/Otomatis) serta memantau peserta</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="syncFromCloud(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
@@ -267,20 +267,28 @@
             </div>
           </div>
 
-          <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div class="space-y-1 flex-1">
+          <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div class="space-y-1.5 flex-1 w-full">
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">🔑 Token Masuk Ujian Ruang</span>
               <h3 id="skTokenHeader" class="font-bold text-base text-slate-900">Token Kelas 7</h3>
-              <div class="pt-1 max-w-sm">
+              <div class="pt-1 max-w-md">
                 <select id="skMapelSelect" onchange="renderStatusPerKelas()" class="w-full border border-amber-400 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
               </div>
             </div>
-            <div class="flex items-center gap-3 self-stretch md:self-center">
-              <div class="bg-white border-2 border-amber-500 rounded-2xl px-6 py-3 text-center shadow-sm flex-1 md:flex-none">
-                <p class="text-[10px] uppercase font-bold text-slate-500">Token Kelas <span id="skTokenKelasNum">7</span></p>
-                <p id="skActiveTokenDisplay" class="font-mono font-extrabold text-2xl sm:text-3xl tracking-widest text-emerald-800 mt-0.5">-----</p>
+
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+              <div class="bg-white border-2 border-amber-500 rounded-2xl px-4 py-2.5 text-center shadow-sm flex-1 sm:flex-none">
+                <p class="text-[10px] uppercase font-bold text-slate-500">Token Kelas <span id="skTokenKelasNum">7</span> (Ketik / Otomatis)</p>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                  <input id="skActiveTokenInput" type="text" maxlength="12" placeholder="TOKEN" class="w-32 sm:w-36 border-b-2 border-emerald-600 font-mono font-extrabold text-2xl tracking-widest text-center uppercase text-emerald-800 bg-emerald-50/40 rounded px-2 py-0.5 outline-none focus:bg-emerald-50" />
+                  <button type="button" onclick="randomizeSingleRoomToken()" title="Acak Token Otomatis" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow">🔄 Acak</button>
+                </div>
               </div>
-              <button onclick="copyActiveRoomToken()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-3 rounded-xl shadow">📋 Salin Token</button>
+
+              <div class="flex flex-col gap-1.5 flex-1 sm:flex-none">
+                <button type="button" onclick="saveSingleRoomToken()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">💾 Simpan Token</button>
+                <button type="button" onclick="copyActiveRoomToken()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">📋 Salin Token</button>
+              </div>
             </div>
           </div>
 
@@ -382,7 +390,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Guru, Mata Pelajaran & Token Akses Siswa Per Kelas</h2>
-              <p class="text-xs text-slate-500">Setiap mata pelajaran memiliki Token khusus untuk Kelas 7, 8, dan 9 agar akses ujian siswa terkontrol</p>
+              <p class="text-xs text-slate-500">Klik tombol <b>Edit</b> pada mata pelajaran untuk mengganti token manual, atau klik <b>Acak Semua Token</b></p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="generateRandomTokensAll()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">🔄 Acak Semua Token</button>
@@ -528,7 +536,6 @@
 
       <!-- MENU 6: BANK SOAL, TOKEN MAPEL & UPLOAD WORD -->
       <div id="menu-soal" class="admin-panel hidden space-y-5">
-        <!-- BAR STATUS & TOMBOL SIMPAN BANK SOAL PERMANEN -->
         <div class="bg-emerald-900 text-white rounded-2xl p-4 shadow-md flex flex-wrap items-center justify-between gap-3 sticky top-2 z-30">
           <div class="space-y-0.5">
             <div class="flex items-center gap-2">
@@ -545,8 +552,8 @@
         <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm sm:text-base text-amber-900">🔑 Token Ujian Mata Pelajaran Per Kelas (Untuk Dibagikan ke Siswa)</h3>
-              <p class="text-xs text-amber-800">Ubah kode token di bawah ini lalu klik Simpan Token jika ingin mengganti kunci masuk siswa.</p>
+              <h3 class="font-bold text-sm sm:text-base text-amber-900">🔑 Token Ujian Mata Pelajaran Per Kelas (Manual atau Acak Otomatis)</h3>
+              <p class="text-xs text-amber-800">Ketik token baru secara manual pada kotak kelas di bawah atau klik <b>Acak Token Mapel Ini</b>, lalu klik <b>Simpan Token</b>.</p>
             </div>
             <div class="flex gap-2">
               <button onclick="randomizeCurrentMapelTokens()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-2 rounded-xl">🔄 Acak Token Mapel Ini</button>
@@ -728,23 +735,28 @@
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-bold text-lg text-slate-800">Spreadsheet Hasil Nilai Siswa</h2>
-              <p class="text-xs text-slate-500">Pilih tombol kelas di bawah untuk melihat, mengedit, menghapus, atau mengunduh rekap nilai</p>
+              <h2 class="font-bold text-lg text-slate-800">Spreadsheet Hasil Nilai ASAS Per Kelas & Per Mata Pelajaran</h2>
+              <p class="text-xs text-slate-500">Pilih Kelas dan Mata Pelajaran di bawah ini untuk melihat atau mengunduh file Excel rekap nilai</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="saveHasilChangesToCloud()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan ke Spreadsheet</button>
-              <button onclick="exportHasilCSV()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">⬇ Unduh Excel Kelas Terpilih</button>
+              <button onclick="saveHasilChangesToCloud()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">💾 Simpan Perubahan</button>
+              <button onclick="exportHasilExcel()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">⬇ Unduh Excel Per Kelas & Mapel (.xlsx)</button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
-            <div class="flex flex-wrap gap-2">
-              <button onclick="setHasilKelasFilter('ALL')" data-hk="ALL" class="hasil-kls-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Semua Kelas</button>
-              <button onclick="setHasilKelasFilter('7')" data-hk="7" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 7</button>
-              <button onclick="setHasilKelasFilter('8')" data-hk="8" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 8</button>
-              <button onclick="setHasilKelasFilter('9')" data-hk="9" class="hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">Kelas 9</button>
+          <div class="bg-slate-50 border rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-600">Kelas:</span>
+              <button onclick="setHasilKelasFilter('ALL')" data-hk="ALL" class="hasil-kls-btn bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold">Semua Kelas</button>
+              <button onclick="setHasilKelasFilter('7')" data-hk="7" class="hasil-kls-btn bg-white border text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold">Kelas 7</button>
+              <button onclick="setHasilKelasFilter('8')" data-hk="8" class="hasil-kls-btn bg-white border text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold">Kelas 8</button>
+              <button onclick="setHasilKelasFilter('9')" data-hk="9" class="hasil-kls-btn bg-white border text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold">Kelas 9</button>
             </div>
-            <button onclick="deleteHasilBySelectedFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3 py-2 rounded-xl">🗑️ Hapus Semua Hasil Kelas Terpilih</button>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-bold text-slate-600">Mata Pelajaran:</span>
+              <select id="hasilFilterMapel" onchange="renderHasilTable()" class="border border-emerald-400 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold"></select>
+              <button onclick="deleteHasilBySelectedFilter()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold px-3 py-1.5 rounded-xl">🗑️ Hapus Filter Ini</button>
+            </div>
           </div>
 
           <div class="overflow-x-auto">
@@ -785,7 +797,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT MAPEL, GURU & TOKEN KELAS -->
+  <!-- MODAL TAMBAH / EDIT MAPEL, GURU & TOKEN KELAS (MANUAL ATAU OTOMATIS) -->
   <div id="modalMapel" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs sm:text-sm max-h-[90vh] overflow-y-auto">
       <h3 id="modalMapelTitle" class="font-bold text-base border-b pb-2">Edit Mata Pelajaran, Guru & Token Kelas</h3>
@@ -799,7 +811,10 @@
         <div><label class="font-semibold">Nama Guru Pengampu</label><input id="mTeacher" type="text" required class="w-full border rounded-xl p-2" /></div>
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-          <p class="font-bold text-amber-900 text-xs">🔑 Token Masuk Ujian Siswa Per Kelas:</p>
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-amber-900 text-xs">🔑 Token Masuk Ujian (Ketik Manual / Acak):</p>
+            <button type="button" onclick="randomizeModalMapelTokens()" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🔄 Acak Otomatis</button>
+          </div>
           <div class="grid grid-cols-3 gap-2">
             <div><label class="block text-[11px] font-semibold">Kelas 7</label><input id="mToken7" type="text" required class="w-full border rounded-lg p-1.5 font-mono font-bold uppercase text-center bg-white" /></div>
             <div><label class="block text-[11px] font-semibold">Kelas 8</label><input id="mToken8" type="text" required class="w-full border rounded-lg p-1.5 font-mono font-bold uppercase text-center bg-white" /></div>
@@ -850,7 +865,7 @@
   </div>
 
   <script>
-    // URL WEB APP GOOGLE APPS SCRIPT SUDAH DITANAMKAN LANGSUNG & TERKUNCI
+    // URL WEB APP GOOGLE APPS SCRIPT SUDAH TERHUBUNG LANGSUNG SEBAGAI DEFAULT WEBHOOK
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzrKZqy1jSvlnyhWs3kMAfwd7I_cklPa21nw1auwppfB8YNOeLXrz0abRvaXYBxWM50tw/exec";
     localStorage.setItem('cbt_webhook', DEFAULT_WEBHOOK);
 
@@ -905,6 +920,7 @@
     let timerInterval = null;
     let pauseCloudSyncUntil = 0;
     let soalHasUnsavedChanges = false;
+    let isSubmittingExam = false;
 
     function updateSoalDirtyUI(isDirty, customText = '') {
       soalHasUnsavedChanges = isDirty;
@@ -935,7 +951,7 @@
     }
 
     function normName(val) {
-      return String(val || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      return String(val || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
     function isSameStudentRecord(siswa, record) {
@@ -950,9 +966,17 @@
 
       const sName = normName(siswa.nama);
       const rName = normName(record.nama);
-      const sKls = normalizeKelasValue(siswa.kelas, '');
-      const rKls = normalizeKelasValue(record.kelas, '');
-      if (sName && rName && sName === rName && (!sKls || !rKls || sKls === rKls)) return true;
+      if (sName && rName && sName === rName) {
+        const sKls = normalizeKelasValue(siswa.kelas, '');
+        const rKls = normalizeKelasValue(record.kelas, '');
+        if (!sKls || !rKls || sKls === rKls) return true;
+      }
+
+      if (record.key) {
+        const keyParts = String(record.key).split('_');
+        const kLast = normId(keyParts[keyParts.length - 1]);
+        if (sNisn && kLast && sNisn === kLast) return true;
+      }
 
       return false;
     }
@@ -962,11 +986,13 @@
       const targetId = String(mapelId).toUpperCase().trim();
       const recId = String(record.mapelId || '').toUpperCase().trim();
       if (recId === targetId) return true;
+      if (record.key && String(record.key).toUpperCase().includes(targetId)) return true;
+
       const mObj = STATE.mapelList.find(m => m.id === mapelId);
       if (mObj) {
-        const mCode = String(mObj.code || '').toUpperCase();
-        if (recId === mCode || recId.startsWith(mCode + '_') || recId.startsWith(mCode + ' ')) return true;
-        if (normName(record.mapelName) === normName(mObj.name)) return true;
+        const mCode = String(mObj.code || '').toUpperCase().trim();
+        if (mCode && (recId === mCode || recId.startsWith(mCode + '_') || recId.startsWith(mCode + ' ') || recId.startsWith(mCode + '-'))) return true;
+        if (normName(record.mapelName) && normName(record.mapelName) === normName(mObj.name)) return true;
       }
       return false;
     }
@@ -979,20 +1005,37 @@
       const latestLog = matchedLogs[matchedLogs.length - 1];
 
       if (latestHasil) {
+        const benar = Number(latestHasil.benar) || 0;
+        const salah = Number(latestHasil.salah) || 0;
+        const total = Number(latestHasil.totalPG) || (benar + salah);
         return {
           state: 'DONE',
           mapelName: latestHasil.mapelName || (latestLog && latestLog.mapelName) || '-',
-          statusText: latestHasil.status || 'Selesai Normal',
-          progress: `${latestHasil.benar + latestHasil.salah}/${latestHasil.totalPG || (latestHasil.benar + latestHasil.salah)} (Skor: ${latestHasil.skor})`,
+          statusText: latestHasil.status || 'Sudah Selesai',
+          progress: `${benar + salah}/${total} (Skor: ${latestHasil.skor})`,
           cheatCount: latestHasil.cheatCount || (latestLog && latestLog.cheatCount) || 0,
           lastUpdate: latestHasil.timestamp || (latestLog && latestLog.lastUpdate) || '-'
         };
       }
 
-      if (latestLog) {
-        const isDone = String(latestLog.status || '').toLowerCase().includes('selesai');
+      const finishedLog = matchedLogs.slice().reverse().find(l => {
+        const st = String(l.status || '').toLowerCase();
+        return st.includes('selesai') || st.includes('done') || st.includes('kirim');
+      });
+      if (finishedLog) {
         return {
-          state: isDone ? 'DONE' : 'WORKING',
+          state: 'DONE',
+          mapelName: finishedLog.mapelName || '-',
+          statusText: finishedLog.status || 'Sudah Selesai',
+          progress: finishedLog.progress || '-',
+          cheatCount: finishedLog.cheatCount || 0,
+          lastUpdate: finishedLog.lastUpdate || '-'
+        };
+      }
+
+      if (latestLog) {
+        return {
+          state: 'WORKING',
           mapelName: latestLog.mapelName || '-',
           statusText: latestLog.status || 'Sedang Mengerjakan',
           progress: latestLog.progress || '-',
@@ -1044,6 +1087,33 @@
       let rnd = "";
       for (let i = 0; i < 3; i++) rnd += chars.charAt(Math.floor(Math.random() * chars.length));
       return `${prefix}${rnd}`;
+    }
+
+    // ==================== AUTO-SAVE & PEMULIHAN SESI UJIAN SISWA ====================
+    function getDraftStorageKey(nisn, mapelId) {
+      return `cbt_exam_draft_${normId(nisn)}_${String(mapelId).trim()}`;
+    }
+
+    function saveExamDraftLocal() {
+      if (!STATE.examSession) return;
+      const ex = STATE.examSession;
+      try {
+        localStorage.setItem(getDraftStorageKey(ex.nisn, ex.mapelId), JSON.stringify({
+          answers: ex.answers,
+          currentIndex: ex.currentIndex,
+          remainingSeconds: ex.remainingSeconds,
+          cheatCount: ex.cheatCount,
+          loginTime: ex.loginTime,
+          dateKey: ex.dateKey,
+          savedAt: Date.now()
+        }));
+      } catch (e) { console.warn("Gagal simpan draft lokal:", e); }
+    }
+
+    function clearExamDraftLocal(nisn, mapelId) {
+      try {
+        localStorage.removeItem(getDraftStorageKey(nisn, mapelId));
+      } catch (e) {}
     }
 
     // ==================== SINKRONISASI CLOUD SPREADSHEET ====================
@@ -1197,7 +1267,7 @@
       }
     }
 
-    // ==================== PORTAL SISWA & VALIDASI TOKEN PER MAPEL & KELAS ====================
+    // ==================== PORTAL SISWA & LANJUT UJIAN OTOMATIS ====================
     function filterSiswaByKelas() {
       const kls = normalizeKelasValue(document.getElementById('loginKelas').value, '');
       const sel = document.getElementById('loginSelectSiswa');
@@ -1242,7 +1312,7 @@
       enterFullscreenLock();
     }
 
-    function handleSiswaLogin(e) {
+    async function handleSiswaLogin(e) {
       e.preventDefault();
       const kelas = normalizeKelasValue(document.getElementById('loginKelas').value.trim(), '');
       const noPeserta = document.getElementById('loginNoPeserta').value.trim();
@@ -1261,24 +1331,69 @@
         return alert(`TOKEN SALAH!\nToken "${inputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan periksa kembali atau tanyakan Token kepada Pengawas Ruang.`);
       }
 
+      await syncFromCloud(false);
+
+      const studentObj = { noPeserta, nisn, nama, kelas };
+      const existingState = getStudentExamState(studentObj, mapel.id);
+
+      if (existingState.state === 'DONE') {
+        clearExamDraftLocal(nisn, mapel.id);
+        return alert(`Anda sudah menyelesaikan ujian ${mapel.name} sebelumnya (${existingState.statusText}).\nJika perlu mengulang, silakan minta Pengawas/Admin untuk menekan tombol Reset pada akun Anda.`);
+      }
+
       const questions = STATE.soalList.filter(s => normalizeKelasValue(s.kelas) === kelas && normalizeMapelSoal(s, mapel));
       if (questions.length === 0) return alert(`Soal untuk ${mapel.name} Kelas ${kelas} belum tersedia di server.`);
 
       const todayKey = new Date().toISOString().slice(0, 10);
       const loginTime = new Date().toLocaleTimeString('id-ID');
+      const defaultDurationSec = (Number(mapel.duration) || 90) * 60;
 
+      let restoredAnswers = {};
+      let restoredIndex = 0;
+      let restoredSeconds = defaultDurationSec;
+      let restoredCheat = 0;
+      let isResuming = false;
+
+      try {
+        const rawDraft = localStorage.getItem(getDraftStorageKey(nisn, mapel.id));
+        if (rawDraft) {
+          const parsed = JSON.parse(rawDraft);
+          if (parsed && parsed.answers) {
+            restoredAnswers = parsed.answers;
+            restoredIndex = Math.min(Math.max(0, Number(parsed.currentIndex) || 0), questions.length - 1);
+            if (Number(parsed.remainingSeconds) > 10) restoredSeconds = Number(parsed.remainingSeconds);
+            restoredCheat = Number(parsed.cheatCount) || 0;
+            isResuming = true;
+          }
+        }
+      } catch (err) { console.warn("Gagal memulihkan draft:", err); }
+
+      if (!isResuming && existingState.state === 'WORKING') {
+        const matchProg = String(existingState.progress || '').match(/^(\d+)\/(\d+)/);
+        if (matchProg) {
+          const prevDoneCount = Number(matchProg[1]) || 0;
+          if (prevDoneCount > 0 && prevDoneCount < questions.length) {
+            restoredIndex = prevDoneCount;
+            isResuming = true;
+          }
+        }
+      }
+
+      isSubmittingExam = false;
       STATE.examSession = {
         noPeserta, nisn, nama, kelas, mapelId: mapel.id, mapelName: mapel.name,
-        questions, currentIndex: 0, answers: {}, cheatCount: 0,
-        dateKey: todayKey, loginTime, remainingSeconds: (Number(mapel.duration) || 90) * 60
+        questions, currentIndex: restoredIndex, answers: restoredAnswers, cheatCount: restoredCheat,
+        dateKey: todayKey, loginTime, remainingSeconds: restoredSeconds
       };
 
+      saveExamDraftLocal();
       enterFullscreenLock();
 
+      const answeredNow = Object.keys(restoredAnswers).length;
       const statusPayload = {
         key: `${todayKey}_${mapel.id}_${nisn}`, dateKey: todayKey, noPeserta, nisn, nama, kelas,
         mapelId: mapel.id, mapelName: mapel.name, status: 'Sedang Mengerjakan',
-        progress: `0/${questions.length}`, cheatCount: 0, lastUpdate: loginTime
+        progress: `${answeredNow}/${questions.length}`, cheatCount: restoredCheat, lastUpdate: loginTime
       };
       STATE.liveStatus.push(statusPayload);
       postToCloud({ action: 'updateStatus', data: statusPayload }, 10);
@@ -1288,25 +1403,33 @@
       document.getElementById('btnAdminModal').classList.add('hidden');
       document.getElementById('examMapelBadge').textContent = `${mapel.name} • Kelas ${kelas}`;
       document.getElementById('examSiswaInfo').textContent = `${nama} (${noPeserta} / ${nisn})`;
+      document.getElementById('cheatCountLabel').textContent = `${restoredCheat}/3`;
       renderQuestion();
+
+      if (isResuming) {
+        alert(`Selamat datang kembali, ${nama}!\nSistem memulihkan ${answeredNow} jawaban sebelumnya dan melanjutkan langsung dari Soal No. ${restoredIndex + 1}.`);
+      }
 
       if (timerInterval) clearInterval(timerInterval);
       timerInterval = setInterval(() => {
+        if (!STATE.examSession || isSubmittingExam) return;
         STATE.examSession.remainingSeconds--;
         const m = Math.floor(STATE.examSession.remainingSeconds / 60);
         const s = STATE.examSession.remainingSeconds % 60;
         document.getElementById('examTimer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        if (STATE.examSession.remainingSeconds % 5 === 0) saveExamDraftLocal();
         if (STATE.examSession.remainingSeconds <= 0) { clearInterval(timerInterval); submitExam(true); }
       }, 1000);
     }
 
     function recordCheatViolation(reason) {
-      if (!STATE.examSession) return;
+      if (!STATE.examSession || isSubmittingExam) return;
       STATE.examSession.cheatCount++;
       const cnt = STATE.examSession.cheatCount;
       document.getElementById('cheatCountLabel').textContent = `${cnt}/3`;
       document.getElementById('cheatBannerCount').textContent = cnt;
       document.getElementById('cheatWarningBanner').classList.remove('hidden');
+      saveExamDraftLocal();
       reportLiveProgress();
 
       if (cnt >= 3) {
@@ -1316,22 +1439,23 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && STATE.examSession) recordCheatViolation("Keluar dari Tab/Aplikasi");
+      if (document.hidden && STATE.examSession && !isSubmittingExam) recordCheatViolation("Keluar dari Tab/Aplikasi");
     });
 
     window.addEventListener('blur', () => {
-      if (STATE.examSession) recordCheatViolation("Membuka Jendela/Aplikasi Lain");
+      if (STATE.examSession && !isSubmittingExam) recordCheatViolation("Membuka Jendela/Aplikasi Lain");
     });
 
     window.addEventListener('popstate', () => {
-      if (STATE.examSession) {
+      if (STATE.examSession && !isSubmittingExam) {
         history.pushState(null, null, location.href);
         recordCheatViolation("Menekan Tombol Kembali (Back)");
       }
     });
 
     window.addEventListener('beforeunload', (e) => {
-      if (STATE.examSession || soalHasUnsavedChanges) {
+      if (STATE.examSession && !isSubmittingExam) saveExamDraftLocal();
+      if ((STATE.examSession && !isSubmittingExam) || soalHasUnsavedChanges) {
         e.preventDefault();
         e.returnValue = 'Ada perubahan yang belum tersimpan atau ujian sedang berlangsung!';
       }
@@ -1379,20 +1503,45 @@
     }
 
     function selectOption(opt) {
+      if (!STATE.examSession || isSubmittingExam) return;
       const ex = STATE.examSession;
       ex.answers[ex.questions[ex.currentIndex].id] = opt;
+      saveExamDraftLocal();
       renderQuestion();
       if (Object.keys(ex.answers).length % 3 === 0 || Object.keys(ex.answers).length === 1) reportLiveProgress();
     }
 
     function saveEssayAnswer(val) {
+      if (!STATE.examSession || isSubmittingExam) return;
       STATE.examSession.answers[STATE.examSession.questions[STATE.examSession.currentIndex].id] = val;
+      saveExamDraftLocal();
       renderNavGrid();
     }
 
-    function prevQuestion() { if (STATE.examSession.currentIndex > 0) { STATE.examSession.currentIndex--; renderQuestion(); } }
-    function nextQuestion() { if (STATE.examSession.currentIndex < STATE.examSession.questions.length - 1) { STATE.examSession.currentIndex++; renderQuestion(); } }
-    function jumpToQuestion(idx) { STATE.examSession.currentIndex = idx; renderQuestion(); }
+    function prevQuestion() {
+      if (!STATE.examSession || isSubmittingExam) return;
+      if (STATE.examSession.currentIndex > 0) {
+        STATE.examSession.currentIndex--;
+        saveExamDraftLocal();
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (!STATE.examSession || isSubmittingExam) return;
+      if (STATE.examSession.currentIndex < STATE.examSession.questions.length - 1) {
+        STATE.examSession.currentIndex++;
+        saveExamDraftLocal();
+        renderQuestion();
+      }
+    }
+
+    function jumpToQuestion(idx) {
+      if (!STATE.examSession || isSubmittingExam) return;
+      STATE.examSession.currentIndex = idx;
+      saveExamDraftLocal();
+      renderQuestion();
+    }
 
     function renderNavGrid() {
       const ex = STATE.examSession;
@@ -1410,7 +1559,7 @@
 
     function reportLiveProgress() {
       const ex = STATE.examSession;
-      if (!ex) return;
+      if (!ex || isSubmittingExam) return;
       const statusPayload = {
         key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
         nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: 'Sedang Mengerjakan',
@@ -1423,11 +1572,15 @@
 
     function confirmFinishExam() {
       const ex = STATE.examSession;
+      if (!ex || isSubmittingExam) return;
       if (confirm(`Anda telah menjawab ${Object.keys(ex.answers).length} dari ${ex.questions.length} soal.\nKirim jawaban dan akhiri ujian sekarang?`)) submitExam(false);
     }
 
     async function submitExam(isTimeout) {
+      if (isSubmittingExam) return;
+      isSubmittingExam = true;
       clearInterval(timerInterval);
+
       const ex = STATE.examSession;
       if (!ex) return;
       let benar = 0, salah = 0, totalPG = 0;
@@ -1442,17 +1595,33 @@
         }
       });
       const skor = totalPG > 0 ? Math.round((benar / totalPG) * 100) : 0;
+      const nowStr = new Date().toLocaleString('id-ID');
+      const statusText = isTimeout ? 'Sudah Selesai (Otomatis)' : 'Sudah Selesai';
+
       const payloadHasil = {
-        id: String(Date.now()), dateKey: ex.dateKey, loginTime: ex.loginTime, timestamp: new Date().toLocaleString('id-ID'),
+        id: String(Date.now()), dateKey: ex.dateKey, loginTime: ex.loginTime, timestamp: nowStr,
         noPeserta: ex.noPeserta, nisn: ex.nisn, nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName,
         benar, salah, totalPG, skor, essayDetails, cheatCount: ex.cheatCount,
-        status: isTimeout ? 'Selesai (Otomatis)' : 'Selesai Normal'
+        status: statusText
       };
+
+      const doneStatusPayload = {
+        key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
+        nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: statusText,
+        progress: `${benar + salah}/${totalPG} (Skor: ${skor})`, cheatCount: ex.cheatCount,
+        lastUpdate: new Date().toLocaleTimeString('id-ID')
+      };
+
+      clearExamDraftLocal(ex.nisn, ex.mapelId);
       STATE.examSession = null;
       STATE.hasilList.push(payloadHasil);
+      STATE.liveStatus.push(doneStatusPayload);
+      saveLocalCache();
+
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      await postToCloud({ action: 'submitHasil', data: payloadHasil }, 15);
-      alert(`Ujian Selesai!\nNama: ${payloadHasil.nama}\nBenar PG: ${benar}/${totalPG}\nSkor Sementara: ${skor}`);
+      await postToCloud({ action: 'submitHasil', data: payloadHasil }, 20);
+      await postToCloud({ action: 'updateStatus', data: doneStatusPayload }, 20);
+      alert(`Ujian Selesai & Terkirim!\nNama: ${payloadHasil.nama}\nBenar PG: ${benar}/${totalPG}\nSkor Sementara: ${skor}`);
       location.reload();
     }
 
@@ -1494,12 +1663,12 @@
     }
 
     function populateMapelDropdowns() {
-      const ids = ['monFilterMapel', 'skMapelSelect', 'absFilterMapel', 'soalFilterMapel', 'addSoalMapel', 'wordMapelId', 'tokenBoxMapelSelect'];
+      const ids = ['monFilterMapel', 'skMapelSelect', 'absFilterMapel', 'soalFilterMapel', 'addSoalMapel', 'wordMapelId', 'tokenBoxMapelSelect', 'hasilFilterMapel'];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prevVal = el.value;
-        const allowAll = (STATE.staffSession.role === 'ADMIN' && (id === 'monFilterMapel' || id === 'soalFilterMapel'));
+        const allowAll = (STATE.staffSession.role === 'ADMIN' && (id === 'monFilterMapel' || id === 'soalFilterMapel' || id === 'hasilFilterMapel'));
         el.innerHTML = allowAll ? '<option value="ALL">Semua Mata Pelajaran</option>' : '';
         STATE.mapelList.forEach(m => {
           if (STATE.staffSession.role === 'ADMIN' || STATE.staffSession.mapelId === m.id) {
@@ -1563,7 +1732,7 @@
       document.getElementById('statBelumLogin').textContent = countBelum;
     }
 
-    // ==================== STATUS PESERTA PER KELAS & TOKEN ====================
+    // ==================== STATUS PESERTA PER KELAS & GANTI TOKEN MANUAL / OTOMATIS ====================
     function setStatusKelasTab(kls) {
       STATE.statusTabKelas = String(kls);
       document.querySelectorAll('.skls-tab-btn').forEach(btn => {
@@ -1574,9 +1743,33 @@
       renderStatusPerKelas();
     }
 
+    function randomizeSingleRoomToken() {
+      const kls = STATE.statusTabKelas || '7';
+      const mapelId = document.getElementById('skMapelSelect').value;
+      const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
+      if (!mapelObj) return;
+      document.getElementById('skActiveTokenInput').value = genRandomCode(`${mapelObj.code}${kls}`);
+    }
+
+    async function saveSingleRoomToken() {
+      const kls = STATE.statusTabKelas || '7';
+      const mapelId = document.getElementById('skMapelSelect').value;
+      const idx = STATE.mapelList.findIndex(m => m.id === mapelId);
+      if (idx === -1) return alert("Pilih mata pelajaran terlebih dahulu.");
+      const newTok = document.getElementById('skActiveTokenInput').value.trim().toUpperCase();
+      if (!newTok) return alert("Token tidak boleh kosong!");
+
+      STATE.mapelList[idx][`token${kls}`] = newTok;
+      document.getElementById('skActiveTokenInput').value = newTok;
+      renderMapelTable();
+      loadTokenBoxValues();
+      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
+      alert(`Berhasil! Token ${STATE.mapelList[idx].name} Kelas ${kls} telah diubah menjadi "${newTok}" dan disimpan ke Google Spreadsheet.`);
+    }
+
     function copyActiveRoomToken() {
-      const tok = document.getElementById('skActiveTokenDisplay').textContent.trim();
-      if (!tok || tok === '-----') return;
+      const tok = document.getElementById('skActiveTokenInput').value.trim().toUpperCase();
+      if (!tok) return;
       navigator.clipboard.writeText(tok);
       alert(`Token "${tok}" berhasil disalin! Siap dibagikan ke siswa.`);
     }
@@ -1594,8 +1787,11 @@
       document.getElementById('skTokenHeader').textContent = `Token Ujian Kelas ${kls} • ${mapelObj ? mapelObj.name : ''}`;
       document.getElementById('skTokenKelasNum').textContent = kls;
       document.querySelectorAll('.sk-kls-lbl').forEach(el => el.textContent = kls);
-      const activeToken = mapelObj ? (mapelObj[`token${kls}`] || `${mapelObj.code}${kls}A`) : '-----';
-      document.getElementById('skActiveTokenDisplay').textContent = activeToken;
+      const activeToken = mapelObj ? (mapelObj[`token${kls}`] || `${mapelObj.code}${kls}A`) : '';
+      const tokInput = document.getElementById('skActiveTokenInput');
+      if (tokInput && document.activeElement !== tokInput) {
+        tokInput.value = activeToken;
+      }
 
       const siswaKelas = STATE.siswaList.filter(s => normalizeKelasValue(s.kelas) === String(kls));
       const tbody = document.getElementById('tbodyStatusKelas');
@@ -1617,9 +1813,10 @@
           cntNotYet++;
         }
 
+        const uKey = encodeURIComponent(getSiswaUniqueKey(s));
         const resetBtn = info.state !== 'NOT_YET'
-          ? `<button onclick="resetStudentStatus('${encodeURIComponent(s.nisn)}', '${encodeURIComponent(s.nama)}', '${mapelId}')" class="bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-700 px-2 py-1 rounded text-[11px] font-semibold">Reset</button>`
-          : '-';
+          ? `<button type="button" onclick="resetStudentStatus('${uKey}', '${encodeURIComponent(mapelId)}')" class="bg-rose-100 hover:bg-rose-600 hover:text-white text-rose-800 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">🔄 Reset</button>`
+          : '<span class="text-slate-300">-</span>';
 
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
@@ -1640,15 +1837,36 @@
       document.getElementById('skStatNotYet').textContent = cntNotYet;
     }
 
-    async function resetStudentStatus(encNisn, encNama, mapelId) {
-      const nisn = decodeURIComponent(encNisn);
-      const nama = decodeURIComponent(encNama);
-      if (!confirm(`Reset status ujian untuk ${nama} pada mata pelajaran ini?`)) return;
-      const dummySiswa = { nisn, nama };
-      STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(dummySiswa, l) && isSameMapelRecord(mapelId, l)));
+    async function resetStudentStatus(encSiswaKey, encMapelId) {
+      const sKey = decodeURIComponent(encSiswaKey);
+      const mapelId = decodeURIComponent(encMapelId);
+      const siswa = STATE.siswaList.find(s => getSiswaUniqueKey(s) === sKey);
+      if (!siswa) return alert("Data siswa tidak ditemukan.");
+
+      const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
+      const mapelLabel = mapelObj ? mapelObj.name : mapelId;
+
+      if (!confirm(`Reset status ujian untuk:\n• Nama: ${siswa.nama}\n• Kelas: ${siswa.kelas}\n• Mapel: ${mapelLabel}\n\nStatus siswa akan kembali menjadi "Belum Login" sehingga bisa masuk dan mengerjakan ulang.`)) return;
+
+      const deletedHasilIds = STATE.hasilList
+        .filter(h => isSameStudentRecord(siswa, h) && isSameMapelRecord(mapelId, h))
+        .map(x => String(x.id));
+
+      STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(siswa, l) && isSameMapelRecord(mapelId, l)));
+      STATE.hasilList = STATE.hasilList.filter(h => !(isSameStudentRecord(siswa, h) && isSameMapelRecord(mapelId, h)));
+      clearExamDraftLocal(siswa.nisn, mapelId);
+
       renderStatusPerKelas();
       renderMonitoring();
-      await postToCloud({ action: 'resetLiveStatus', nisn, mapelId }, 12);
+      renderHasilTable();
+      renderAbsensi();
+
+      await postToCloud({ action: 'resetLiveStatus', nisn: siswa.nisn, nama: siswa.nama, mapelId }, 20);
+      if (deletedHasilIds.length > 0) {
+        await postToCloud({ action: 'deleteHasilBulk', ids: deletedHasilIds }, 20);
+      }
+      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList, liveStatus: STATE.liveStatus }, 20);
+      alert(`Berhasil! Status ${siswa.nama} pada ${mapelLabel} sudah di-reset ke "Belum Login".`);
     }
 
     // ==================== 2. PROFIL, AKUN ADMIN & SINKRONISASI SHEET ====================
@@ -1759,6 +1977,13 @@
       await saveAllMapelToCloud();
     }
 
+    function randomizeModalMapelTokens() {
+      const code = (document.getElementById('mCode').value.trim().toUpperCase() || 'UJI').slice(0, 4);
+      document.getElementById('mToken7').value = genRandomCode(`${code}7`);
+      document.getElementById('mToken8').value = genRandomCode(`${code}8`);
+      document.getElementById('mToken9').value = genRandomCode(`${code}9`);
+    }
+
     function openModalMapel(id) {
       document.getElementById('modalMapel').classList.remove('hidden');
       if (!id) {
@@ -1863,7 +2088,7 @@
       renderMapelTable();
       renderStatusPerKelas();
       await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
-      alert(`Token ujian untuk ${STATE.mapelList[idx].name} (Kelas 7, 8, 9) berhasil disimpan!`);
+      alert(`Token ujian untuk ${STATE.mapelList[idx].name} (Kelas 7, 8, 9) berhasil disimpan ke Spreadsheet!`);
     }
 
     // ==================== 4. SISWA ====================
@@ -2586,28 +2811,37 @@
       } catch (e) { alert("Gagal membuat link pendek otomatis."); }
     }
 
-    // ==================== 10. SPREADSHEET HASIL NILAI ====================
+    // ==================== 10. SPREADSHEET HASIL NILAI PER KELAS & PER MAPEL ====================
     function setHasilKelasFilter(kls) {
       STATE.hasilFilterKelas = kls;
       document.querySelectorAll('.hasil-kls-btn').forEach(btn => {
         btn.className = btn.dataset.hk === kls
-          ? "hasil-kls-btn bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold"
-          : "hasil-kls-btn bg-slate-100 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold";
+          ? "hasil-kls-btn bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold"
+          : "hasil-kls-btn bg-white border text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold";
       });
       renderHasilTable();
     }
 
     function getFilteredHasilList() {
+      const fMapelEl = document.getElementById('hasilFilterMapel');
+      const fMapel = fMapelEl ? fMapelEl.value : 'ALL';
       return STATE.hasilList.filter(h => {
-        if (STATE.staffSession && STATE.staffSession.role === 'GURU' && h.mapelId !== STATE.staffSession.mapelId) return false;
-        return STATE.hasilFilterKelas === 'ALL' || normalizeKelasValue(h.kelas) === STATE.hasilFilterKelas;
+        if (STATE.staffSession && STATE.staffSession.role === 'GURU' && !isSameMapelRecord(STATE.staffSession.mapelId, h)) return false;
+        const matchKelas = STATE.hasilFilterKelas === 'ALL' || normalizeKelasValue(h.kelas) === STATE.hasilFilterKelas;
+        const matchMapel = !fMapel || fMapel === 'ALL' || isSameMapelRecord(fMapel, h);
+        return matchKelas && matchMapel;
       });
     }
 
     function renderHasilTable() {
       const tbody = document.getElementById('tbodyHasil');
       tbody.innerHTML = '';
-      getFilteredHasilList().slice().reverse().forEach((h, revIdx) => {
+      const filtered = getFilteredHasilList();
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-xs text-slate-500">Belum ada hasil nilai pada kombinasi Kelas & Mata Pelajaran ini.</td></tr>`;
+        return;
+      }
+      filtered.slice().reverse().forEach((h, revIdx) => {
         const safeId = encodeURIComponent(String(h.id || `${h.nisn}_${h.mapelId}_${revIdx}`));
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50">
@@ -2651,19 +2885,25 @@
       STATE.hasilList = STATE.hasilList.filter(x => String(x.id) !== String(id));
       if (target) {
         STATE.liveStatus = STATE.liveStatus.filter(l => !(isSameStudentRecord(target, l) && isSameMapelRecord(target.mapelId, l)));
-        await postToCloud({ action: 'resetLiveStatus', nisn: target.nisn, mapelId: target.mapelId }, 15);
+        await postToCloud({ action: 'resetLiveStatus', nisn: target.nisn, nama: target.nama, mapelId: target.mapelId }, 15);
       }
       renderHasilTable();
       renderStatusPerKelas();
       renderMonitoring();
       await postToCloud({ action: 'deleteHasil', id: id }, 15);
+      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList, liveStatus: STATE.liveStatus }, 15);
       alert("Data hasil nilai berhasil dihapus permanen dari Spreadsheet!");
     }
 
     async function deleteHasilBySelectedFilter() {
       const kls = STATE.hasilFilterKelas;
-      const label = kls === 'ALL' ? 'SEMUA KELAS (7, 8, dan 9)' : `KELAS ${kls}`;
-      if (!confirm(`PERINGATAN!\nYakin ingin menghapus SEMUA data hasil nilai pada ${label}?`)) return;
+      const fMapelEl = document.getElementById('hasilFilterMapel');
+      const fMapel = fMapelEl ? fMapelEl.value : 'ALL';
+      const mObj = STATE.mapelList.find(m => m.id === fMapel);
+      const labelKls = kls === 'ALL' ? 'SEMUA KELAS' : `KELAS ${kls}`;
+      const labelMpl = (!fMapel || fMapel === 'ALL') ? 'SEMUA MAPEL' : (mObj ? mObj.name : fMapel);
+
+      if (!confirm(`PERINGATAN!\nYakin ingin menghapus SEMUA data hasil nilai pada ${labelKls} - ${labelMpl}?`)) return;
 
       const toDelete = getFilteredHasilList();
       if (!toDelete.length) return alert("Tidak ada data hasil nilai untuk dihapus.");
@@ -2678,7 +2918,8 @@
       renderStatusPerKelas();
       renderMonitoring();
       await postToCloud({ action: 'deleteHasilBulk', ids: Array.from(deleteIds) }, 15);
-      alert(`Berhasil menghapus ${toDelete.length} data hasil nilai pada ${label} secara permanen!`);
+      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList, liveStatus: STATE.liveStatus }, 15);
+      alert(`Berhasil menghapus ${toDelete.length} data hasil nilai (${labelKls} - ${labelMpl}) secara permanen!`);
     }
 
     async function saveHasilChangesToCloud() {
@@ -2686,16 +2927,43 @@
       alert("Perubahan rekap nilai berhasil disimpan ke Spreadsheet!");
     }
 
-    function exportHasilCSV() {
+    function exportHasilExcel() {
       const list = getFilteredHasilList();
-      if (!list.length) return alert("Belum ada data nilai pada kelas yang dipilih.");
-      let csv = "Waktu,No_Peserta,NISN,Nama,Kelas,Mapel,Benar,Salah,TotalPG,Skor,Status\n";
-      list.forEach(h => { csv += `"${h.timestamp}","${h.noPeserta || ''}","${h.nisn}","${h.nama}","${h.kelas}","${h.mapelName}",${h.benar},${h.salah},${h.totalPG},${h.skor},"${h.status}"\n`; });
+      if (!list.length) return alert("Belum ada data nilai pada Kelas dan Mata Pelajaran yang dipilih.");
+
+      const fMapelEl = document.getElementById('hasilFilterMapel');
+      const fMapel = fMapelEl ? fMapelEl.value : 'ALL';
+      const mObj = STATE.mapelList.find(m => m.id === fMapel);
+
       const labelKls = STATE.hasilFilterKelas === 'ALL' ? 'Semua_Kelas' : `Kelas_${STATE.hasilFilterKelas}`;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = `Rekap_Nilai_${labelKls}_SMP_MMT.csv`;
-      a.click();
+      const labelMpl = (!fMapel || fMapel === 'ALL') ? 'Semua_Mapel' : (mObj ? mObj.code : fMapel);
+
+      const rows = list
+        .slice()
+        .sort((a, b) => String(a.kelas).localeCompare(String(b.kelas)) || String(a.nama).localeCompare(String(b.nama)))
+        .map((h, idx) => ({
+          "No": idx + 1,
+          "Waktu Selesai": h.timestamp || '-',
+          "No. Peserta": h.noPeserta || '-',
+          "NISN": h.nisn || '-',
+          "Nama Siswa": h.nama || '-',
+          "Kelas": `Kelas ${h.kelas}`,
+          "Mata Pelajaran": h.mapelName || '-',
+          "Benar PG": Number(h.benar) || 0,
+          "Salah PG": Number(h.salah) || 0,
+          "Total Soal PG": Number(h.totalPG) || 0,
+          "Skor Akhir": Number(h.skor) || 0,
+          "Status Ujian": h.status || '-'
+        }));
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      ws['!cols'] = [
+        { wch: 5 }, { wch: 20 }, { wch: 14 }, { wch: 14 }, { wch: 28 },
+        { wch: 10 }, { wch: 28 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 12 }, { wch: 18 }
+      ];
+      XLSX.utils.book_append_sheet(wb, ws, `${labelKls}_${labelMpl}`.slice(0, 31));
+      XLSX.writeFile(wb, `Hasil_Nilai_ASAS_${labelKls}_${labelMpl}_SMP_MMT.xlsx`);
     }
 
     window.addEventListener('DOMContentLoaded', () => syncFromCloud(false));
