@@ -82,15 +82,15 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-emerald-800 uppercase mb-1">4. Masukkan Token Ujian (Sesuai Mapel & Kelas)</label>
-              <input id="loginToken" type="text" required placeholder="Contoh: PAI7A" autocomplete="off" class="w-full border-2 border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase tracking-widest text-center bg-emerald-50/40 focus:ring-2 focus:ring-emerald-600 outline-none" />
+              <label class="block text-xs font-semibold text-emerald-800 uppercase mb-1">4. Masukkan Token Ujian (6 Karakter Acak)</label>
+              <input id="loginToken" type="text" required placeholder="Contoh: K7M2P9" autocomplete="off" class="w-full border-2 border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm font-mono font-bold uppercase tracking-widest text-center bg-emerald-50/40 focus:ring-2 focus:ring-emerald-600 outline-none" />
             </div>
             <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 space-y-1">
               <p class="font-bold">⚠️ Sistem Keamanan & Pemulihan Otomatis Aktif:</p>
-              <p>• Mintalah <b>Token Ujian</b> kepada Pengawas Ruang sebelum memulai.</p>
+              <p>• Mintalah <b>Token Ujian</b> yang sedang aktif kepada Pengawas Ruang.</p>
               <p>• Jawaban tersimpan otomatis. Jika jaringan putus atau keluar tidak sengaja sebelum selesai, silakan masuk kembali untuk melanjutkan soal terakhir tanpa mengulang dari nomor 1.</p>
             </div>
-            <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">MULAI / LANJUTKAN UJIAN</button>
+            <button type="submit" id="btnSubmitLoginSiswa" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition">MULAI / LANJUTKAN UJIAN</button>
           </form>
         </div>
       </section>
@@ -251,13 +251,13 @@
         </div>
       </div>
 
-      <!-- MENU: STATUS PESERTA PER KELAS & TOKEN (DILENGKAPI GANTI TOKEN MANUAL & OTOMATIS) -->
+      <!-- MENU: STATUS PESERTA PER KELAS & TOKEN -->
       <div id="menu-status_kelas" class="admin-panel hidden space-y-4">
         <div class="bg-white rounded-2xl p-5 shadow-sm border space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Status Peserta Per Kelas & Token Ujian Aktif</h2>
-              <p class="text-xs text-slate-500">Pilih kelas dan mata pelajaran untuk mengatur Token (Manual/Otomatis) serta memantau peserta</p>
+              <p class="text-xs text-slate-500">Token terkunci stabil • Tidak akan berubah sendiri kecuali Pengawas klik Acak & Simpan Token</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="syncFromCloud(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
@@ -268,26 +268,30 @@
           </div>
 
           <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-            <div class="space-y-1.5 flex-1 w-full">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-200/70 px-2.5 py-0.5 rounded-full">🔑 Token Masuk Ujian Ruang</span>
+            <div class="space-y-2 flex-1 w-full">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 bg-emerald-200 px-2.5 py-0.5 rounded-full">🔒 Token Terkunci Stabil (Tidak Auto-Berubah)</span>
+                <span id="sessionTimerBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-800 text-white">⏱️ Durasi Sesi Token: 15:00</span>
+              </div>
               <h3 id="skTokenHeader" class="font-bold text-base text-slate-900">Token Kelas 7</h3>
               <div class="pt-1 max-w-md">
-                <select id="skMapelSelect" onchange="renderStatusPerKelas()" class="w-full border border-amber-400 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
+                <select id="skMapelSelect" onchange="onChangeSkMapel()" class="w-full border border-amber-400 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
               </div>
+              <p class="text-[11px] text-amber-900">✅ Token ini <b>tetap aktif dan tidak berganti otomatis</b> walau timer 15 menit habis, sehingga siswa tidak pernah gagal masuk. Klik <b>🔄 Acak → 💾 Simpan Token</b> hanya jika Anda ingin mengganti token secara manual.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
               <div class="bg-white border-2 border-amber-500 rounded-2xl px-4 py-2.5 text-center shadow-sm flex-1 sm:flex-none">
-                <p class="text-[10px] uppercase font-bold text-slate-500">Token Kelas <span id="skTokenKelasNum">7</span> (Ketik / Otomatis)</p>
+                <p class="text-[10px] uppercase font-bold text-slate-500">Token Kelas <span id="skTokenKelasNum">7</span> (Ketik / Acak)</p>
                 <div class="flex items-center justify-center gap-2 mt-1">
-                  <input id="skActiveTokenInput" type="text" maxlength="12" placeholder="TOKEN" class="w-32 sm:w-36 border-b-2 border-emerald-600 font-mono font-extrabold text-2xl tracking-widest text-center uppercase text-emerald-800 bg-emerald-50/40 rounded px-2 py-0.5 outline-none focus:bg-emerald-50" />
-                  <button type="button" onclick="randomizeSingleRoomToken()" title="Acak Token Otomatis" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow">🔄 Acak</button>
+                  <input id="skActiveTokenInput" type="text" maxlength="10" oninput="onTypingRoomToken()" placeholder="TOKEN" class="w-32 sm:w-36 border-b-2 border-emerald-600 font-mono font-extrabold text-2xl tracking-widest text-center uppercase text-emerald-800 bg-emerald-50/40 rounded px-2 py-0.5 outline-none focus:bg-emerald-50" />
+                  <button type="button" onclick="randomizeSingleRoomToken()" title="Acak Token Baru" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-2.5 py-2 rounded-xl shadow">🔄 Acak</button>
                 </div>
               </div>
 
               <div class="flex flex-col gap-1.5 flex-1 sm:flex-none">
                 <button type="button" onclick="saveSingleRoomToken()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">💾 Simpan Token</button>
-                <button type="button" onclick="copyActiveRoomToken()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl shadow">📋 Salin Token</button>
+                <button type="button" onclick="copyActiveRoomToken()" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow">📋 Salin Token</button>
               </div>
             </div>
           </div>
@@ -390,12 +394,12 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Guru, Mata Pelajaran & Token Akses Siswa Per Kelas</h2>
-              <p class="text-xs text-slate-500">Klik tombol <b>Edit</b> pada mata pelajaran untuk mengganti token manual, atau klik <b>Acak Semua Token</b></p>
+              <p class="text-xs text-slate-500">Token acak murni tanpa kode mapel • Klik <b>Edit</b> untuk ubah manual atau <b>Acak Semua Token</b> lalu simpan</p>
             </div>
             <div class="flex flex-wrap gap-2">
-              <button onclick="generateRandomTokensAll()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">🔄 Acak Semua Token</button>
+              <button onclick="generateRandomTokensAll(true)" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">🔄 Acak Semua Token</button>
               <button onclick="openModalMapel(null)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">+ Tambah Mapel</button>
-              <button onclick="saveAllMapelToCloud()" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">💾 Simpan ke Spreadsheet</button>
+              <button onclick="saveAllMapelToCloud(true)" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">💾 Simpan ke Spreadsheet</button>
             </div>
           </div>
 
@@ -552,7 +556,7 @@
         <div class="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-bold text-sm sm:text-base text-amber-900">🔑 Token Ujian Mata Pelajaran Per Kelas (Manual atau Acak Otomatis)</h3>
+              <h3 class="font-bold text-sm sm:text-base text-amber-900">🔑 Token Ujian Mata Pelajaran Per Kelas (Acak Tanpa Kode Mapel)</h3>
               <p class="text-xs text-amber-800">Ketik token baru secara manual pada kotak kelas di bawah atau klik <b>Acak Token Mapel Ini</b>, lalu klik <b>Simpan Token</b>.</p>
             </div>
             <div class="flex gap-2">
@@ -563,19 +567,19 @@
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
             <div>
               <label class="block font-semibold mb-1">Pilih Mata Pelajaran</label>
-              <select id="tokenBoxMapelSelect" onchange="loadTokenBoxValues()" class="w-full border rounded-xl p-2 bg-white font-semibold"></select>
+              <select id="tokenBoxMapelSelect" onchange="onChangeTokenBoxMapel()" class="w-full border rounded-xl p-2 bg-white font-semibold"></select>
             </div>
             <div>
               <label class="block font-semibold mb-1">Token Kelas 7</label>
-              <input id="tokenBoxKls7" type="text" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
+              <input id="tokenBoxKls7" type="text" oninput="isEditingTokenBox = true" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Token Kelas 8</label>
-              <input id="tokenBoxKls8" type="text" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
+              <input id="tokenBoxKls8" type="text" oninput="isEditingTokenBox = true" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
             </div>
             <div>
               <label class="block font-semibold mb-1">Token Kelas 9</label>
-              <input id="tokenBoxKls9" type="text" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
+              <input id="tokenBoxKls9" type="text" oninput="isEditingTokenBox = true" class="w-full border-2 border-amber-400 rounded-xl p-2 bg-white font-mono font-bold uppercase text-center" />
             </div>
           </div>
         </div>
@@ -797,7 +801,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT MAPEL, GURU & TOKEN KELAS (MANUAL ATAU OTOMATIS) -->
+  <!-- MODAL TAMBAH / EDIT MAPEL, GURU & TOKEN KELAS -->
   <div id="modalMapel" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 space-y-3 shadow-xl text-xs sm:text-sm max-h-[90vh] overflow-y-auto">
       <h3 id="modalMapelTitle" class="font-bold text-base border-b pb-2">Edit Mata Pelajaran, Guru & Token Kelas</h3>
@@ -812,7 +816,7 @@
 
         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <p class="font-bold text-amber-900 text-xs">🔑 Token Masuk Ujian (Ketik Manual / Acak):</p>
+            <p class="font-bold text-amber-900 text-xs">🔑 Token Acak (Tanpa Kode Mapel):</p>
             <button type="button" onclick="randomizeModalMapelTokens()" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">🔄 Acak Otomatis</button>
           </div>
           <div class="grid grid-cols-3 gap-2">
@@ -865,7 +869,6 @@
   </div>
 
   <script>
-    // URL WEB APP GOOGLE APPS SCRIPT SUDAH TERHUBUNG LANGSUNG SEBAGAI DEFAULT WEBHOOK
     const DEFAULT_WEBHOOK = "https://script.google.com/macros/s/AKfycbzrKZqy1jSvlnyhWs3kMAfwd7I_cklPa21nw1auwppfB8YNOeLXrz0abRvaXYBxWM50tw/exec";
     localStorage.setItem('cbt_webhook', DEFAULT_WEBHOOK);
 
@@ -884,6 +887,15 @@
       </svg>
     `);
 
+    function generatePureRandomToken(length = 6) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let res = "";
+      for (let i = 0; i < length; i++) {
+        res += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return res;
+    }
+
     let STATE = {
       webhookUrl: DEFAULT_WEBHOOK,
       schoolData: {
@@ -898,19 +910,19 @@
         adminPass: localStorage.getItem('cbt_admin_pass') || "admin123"
       },
       mapelList: [
-        { id: "BDL_7160", code: "BDL", name: "Bahasa Daerah Lampung", teacher: "M.Nurdin, M.Pd.", username: "guru_bdl", password: "123456", duration: 90, active: true, token7: "BDL7A", token8: "BDL8B", token9: "BDL9C" },
-        { id: "IPA_6672", code: "IPA", name: "Ilmu Pengetahuan Alam", teacher: "Indah Nursaumi, S.Pd.", username: "guru_ipa", password: "123456", duration: 90, active: true, token7: "IPA7A", token8: "IPA8B", token9: "IPA9C" },
-        { id: "TIK_9389", code: "TIK", name: "Teknologi Informasi & Komunikasi", teacher: "Slamet Fika Ariyanto", username: "guru_tik", password: "123456", duration: 90, active: true, token7: "TIK7A", token8: "TIK8B", token9: "TIK9C" },
-        { id: "PJOK_6536", code: "PJOK", name: "Pendidikan Jasmani, Olahraga & Kesehatan", teacher: "Asep Muaripi, S.Pd.", username: "guru_pjk", password: "123456", duration: 90, active: true, token7: "PJK7A", token8: "PJK8B", token9: "PJK9C" },
-        { id: "PKN_3012", code: "PKN", name: "Pendidikan Pancasila & Kewarganegaraan", teacher: "Jumari, A.Md.", username: "guru_pkn", password: "123456", duration: 90, active: true, token7: "PKN7A", token8: "PKN8B", token9: "PKN9C" },
-        { id: "PAI_8745", code: "PAI", name: "Pendidikan Agama Islam", teacher: "Fitri Aprianingrum, S.Pd.", username: "guru_pai", password: "123456", duration: 90, active: true, token7: "PAI7A", token8: "PAI8B", token9: "PAI9C" },
-        { id: "BIN_0789", code: "BIN", name: "Bahasa Indonesia", teacher: "Roni Mustofa, M.Pd", username: "guru_bin", password: "123456", duration: 90, active: true, token7: "BIN7A", token8: "BIN8B", token9: "BIN9C" },
-        { id: "BIG_4667", code: "BIG", name: "Bahasa Inggris", teacher: "Yani Wahyu Ningsih, S.Pd.", username: "guru_big", password: "123456", duration: 90, active: true, token7: "BIG7A", token8: "BIG8B", token9: "BIG9C" },
-        { id: "IPS_7023", code: "IPS", name: "Ilmu Pengetahuan Sosial", teacher: "Ayu Monika Sari, S.Pd.", username: "guru_ips", password: "123456", duration: 90, active: true, token7: "IPS7A", token8: "IPS8B", token9: "IPS9C" },
-        { id: "PKY_5585", code: "PKY", name: "Prakarya", teacher: "Marijan, S.Pd.", username: "guru_pky", password: "123456", duration: 60, active: true, token7: "PKY7A", token8: "PKY8B", token9: "PKY9C" },
-        { id: "MTK_4124", code: "MTK", name: "Matematika", teacher: "Dian Oktalina, S.Pd.", username: "guru_mtk", password: "123456", duration: 90, active: true, token7: "MTK7A", token8: "MTK8B", token9: "MTK9C" },
-        { id: "PAK_3307", code: "PAK", name: "Pendidikan Anti Korupsi", teacher: "Laela Asfiatul Maghfiroh, S.Pd", username: "guru_pak", password: "123456", duration: 90, active: true, token7: "PAK7A", token8: "PAK8B", token9: "PAK9C" },
-        { id: "COD_7463", code: "COD", name: "Coding & Pemrograman", teacher: "DC.Kristiawan, S.Pd.", username: "guru_cod", password: "123456", duration: 90, active: true, token7: "COD7A", token8: "COD8B", token9: "COD9C" }
+        { id: "BDL_7160", code: "BDL", name: "Bahasa Daerah Lampung", teacher: "M.Nurdin, M.Pd.", username: "guru_bdl", password: "123456", duration: 90, active: true, token7: "K7M2P9", token8: "R4W8N3", token9: "X6B5T2" },
+        { id: "IPA_6672", code: "IPA", name: "Ilmu Pengetahuan Alam", teacher: "Indah Nursaumi, S.Pd.", username: "guru_ipa", password: "123456", duration: 90, active: true, token7: "H3N8Q5", token8: "D9J4V7", token9: "L2C6Y8" },
+        { id: "TIK_9389", code: "TIK", name: "Teknologi Informasi & Komunikasi", teacher: "Slamet Fika Ariyanto", username: "guru_tik", password: "123456", duration: 90, active: true, token7: "P5G9R2", token8: "M8K3W6", token9: "Z4T7N9" },
+        { id: "PJOK_6536", code: "PJOK", name: "Pendidikan Jasmani, Olahraga & Kesehatan", teacher: "Asep Muaripi, S.Pd.", username: "guru_pjk", password: "123456", duration: 90, active: true, token7: "B6X2L8", token8: "F9H4C3", token9: "Q7V5M2" },
+        { id: "PKN_3012", code: "PKN", name: "Pendidikan Pancasila & Kewarganegaraan", teacher: "Jumari, A.Md.", username: "guru_pkn", password: "123456", duration: 90, active: true, token7: "W3J7P4", token8: "N8R2D6", token9: "Y5K9G3" },
+        { id: "PAI_8745", code: "PAI", name: "Pendidikan Agama Islam", teacher: "Fitri Aprianingrum, S.Pd.", username: "guru_pai", password: "123456", duration: 90, active: true, token7: "T4C8M6", token8: "G2V7X9", token9: "J6P3R5" },
+        { id: "BIN_0789", code: "BIN", name: "Bahasa Indonesia", teacher: "Roni Mustofa, M.Pd", username: "guru_bin", password: "123456", duration: 90, active: true, token7: "V9L4H2", token8: "C6B8T3", token9: "K3N7W5" },
+        { id: "BIG_4667", code: "BIG", name: "Bahasa Inggris", teacher: "Yani Wahyu Ningsih, S.Pd.", username: "guru_big", password: "123456", duration: 90, active: true, token7: "D7Q3G8", token8: "X5M9J2", token9: "R8F4P6" },
+        { id: "IPS_7023", code: "IPS", name: "Ilmu Pengetahuan Sosial", teacher: "Ayu Monika Sari, S.Pd.", username: "guru_ips", password: "123456", duration: 90, active: true, token7: "N2Y6K9", token8: "L8W3B5", token9: "H4D7C2" },
+        { id: "PKY_5585", code: "PKY", name: "Prakarya", teacher: "Marijan, S.Pd.", username: "guru_pky", password: "123456", duration: 60, active: true, token7: "G5R9V3", token8: "P7T2H6", token9: "M4X8Q9" },
+        { id: "MTK_4124", code: "MTK", name: "Matematika", teacher: "Dian Oktalina, S.Pd.", username: "guru_mtk", password: "123456", duration: 90, active: true, token7: "C8F2N7", token8: "Y4K6D9", token9: "B9G3L5" },
+        { id: "PAK_3307", code: "PAK", name: "Pendidikan Anti Korupsi", teacher: "Laela Asfiatul Maghfiroh, S.Pd", username: "guru_pak", password: "123456", duration: 90, active: true, token7: "J3W7X4", token8: "Q9P5C8", token9: "V2M6R7" },
+        { id: "COD_7463", code: "COD", name: "Coding & Pemrograman", teacher: "DC.Kristiawan, S.Pd.", username: "guru_cod", password: "123456", duration: 90, active: true, token7: "F6H9B2", token8: "T3G7L4", token9: "W8J5N6" }
       ],
       siswaList: [], soalList: [], hasilList: [], liveStatus: [],
       staffSession: null, examSession: null, hasilFilterKelas: 'ALL', statusTabKelas: '7'
@@ -921,6 +933,46 @@
     let pauseCloudSyncUntil = 0;
     let soalHasUnsavedChanges = false;
     let isSubmittingExam = false;
+    let isEditingRoomToken = false;
+    let isEditingTokenBox = false;
+
+    // Timer indikator 15 menit (900 detik penuh sejak tombol Simpan Token ditekan — TIDAK mengubah token secara otomatis)
+    let sessionCountdownSec = 15 * 60;
+    let sessionBadgeTimer = null;
+
+    function startSessionTimerIndicator() {
+      if (sessionBadgeTimer) clearInterval(sessionBadgeTimer);
+      sessionBadgeTimer = setInterval(() => {
+        const badge = document.getElementById('sessionTimerBadge');
+        if (!badge) return;
+        if (sessionCountdownSec > 0) {
+          sessionCountdownSec--;
+          const mm = String(Math.floor(sessionCountdownSec / 60)).padStart(2, '0');
+          const ss = String(sessionCountdownSec % 60).padStart(2, '0');
+          badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-800 text-white";
+          badge.textContent = `⏱️ Durasi Sesi Token: ${mm}:${ss}`;
+        } else {
+          badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-700 text-white";
+          badge.textContent = "✅ Sesi 15 Menit Selesai (Token Tetap Aktif)";
+        }
+      }, 1000);
+    }
+
+    // Simpan ke Spreadsheet dan kunci sinkronisasi selama 45 detik agar token baru tidak tertimpa data lama
+    async function persistMapelTokensToCloud() {
+      pauseCloudSyncUntil = Date.now() + 45000;
+      saveLocalCache();
+      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 45);
+      await postToCloud({
+        action: 'syncDatabase',
+        schoolData: STATE.schoolData,
+        mapelList: STATE.mapelList,
+        siswaList: STATE.siswaList,
+        soalList: STATE.soalList,
+        hasilList: STATE.hasilList,
+        liveStatus: STATE.liveStatus
+      }, 45);
+    }
 
     function updateSoalDirtyUI(isDirty, customText = '') {
       soalHasUnsavedChanges = isDirty;
@@ -1076,17 +1128,10 @@
     function ensureMapelTokens(list) {
       return list.map(m => ({
         ...m,
-        token7: m.token7 || `${m.code}7A`,
-        token8: m.token8 || `${m.code}8B`,
-        token9: m.token9 || `${m.code}9C`
+        token7: m.token7 ? String(m.token7).trim().toUpperCase() : "K7M2P9",
+        token8: m.token8 ? String(m.token8).trim().toUpperCase() : "R4W8N3",
+        token9: m.token9 ? String(m.token9).trim().toUpperCase() : "X6B5T2"
       }));
-    }
-
-    function genRandomCode(prefix) {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let rnd = "";
-      for (let i = 0; i < 3; i++) rnd += chars.charAt(Math.floor(Math.random() * chars.length));
-      return `${prefix}${rnd}`;
     }
 
     // ==================== AUTO-SAVE & PEMULIHAN SESI UJIAN SISWA ====================
@@ -1117,8 +1162,8 @@
     }
 
     // ==================== SINKRONISASI CLOUD SPREADSHEET ====================
-    async function syncFromCloud(showAlert = false) {
-      if (!showAlert && (Date.now() < pauseCloudSyncUntil || soalHasUnsavedChanges)) return;
+    async function syncFromCloud(showAlert = false, forceFetch = false) {
+      if (!forceFetch && !showAlert && (Date.now() < pauseCloudSyncUntil || soalHasUnsavedChanges || isEditingRoomToken || isEditingTokenBox)) return;
       const badge = document.getElementById('syncBadge');
       if (badge) badge.textContent = "Menghubungkan...";
       const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
@@ -1143,7 +1188,9 @@
               adminPass: data.schoolData.adminPass || localAdminP
             };
           }
-          if (data.mapelList && data.mapelList.length) STATE.mapelList = ensureMapelTokens(data.mapelList);
+          if (data.mapelList && data.mapelList.length && Date.now() >= pauseCloudSyncUntil) {
+            STATE.mapelList = ensureMapelTokens(data.mapelList);
+          }
           if (data.siswaList && data.siswaList.length) {
             STATE.siswaList = normalizeSiswaArray(data.siswaList);
           } else {
@@ -1189,7 +1236,7 @@
           badge.textContent = "● Mode Lokal";
         }
         refreshAllUI();
-        if (showAlert) alert("Belum terhubung ke Cloud (Masih Mode Lokal). Pastikan deployment Apps Script disetel ke 'Siapa saja' (Anyone).");
+        if (showAlert) alert("Belum terhubung ke Cloud (Masih Mode Lokal).");
       }
     }
 
@@ -1204,7 +1251,7 @@
       } catch (e) { console.warn("Cache lokal penuh:", e); }
     }
 
-    async function postToCloud(payload, lockSeconds = 20) {
+    async function postToCloud(payload, lockSeconds = 30) {
       pauseCloudSyncUntil = Date.now() + (lockSeconds * 1000);
       saveLocalCache();
       const targetUrl = STATE.webhookUrl || DEFAULT_WEBHOOK;
@@ -1319,19 +1366,28 @@
       const nisn = document.getElementById('loginNisn').value.trim();
       const nama = document.getElementById('loginNama').value.trim();
       const mapelId = document.getElementById('loginMapel').value;
-      const inputToken = document.getElementById('loginToken').value.trim().toUpperCase();
+      const inputToken = document.getElementById('loginToken').value.trim().toUpperCase().replace(/\s+/g, '');
 
       if (!kelas || !nisn || !nama || !mapelId || !inputToken) return alert("Lengkapi semua data login dan Token Ujian!");
+
+      const btnLogin = document.getElementById('btnSubmitLoginSiswa');
+      if (btnLogin) { btnLogin.disabled = true; btnLogin.textContent = "Memeriksa Token ke Server..."; }
+
+      // Ambil data terbaru dari Spreadsheet sebelum verifikasi
+      await syncFromCloud(false, true);
+
+      if (btnLogin) { btnLogin.disabled = false; btnLogin.textContent = "MULAI / LANJUTKAN UJIAN"; }
 
       const mapel = STATE.mapelList.find(m => m.id === mapelId);
       if (!mapel) return alert("Mata pelajaran tidak ditemukan!");
 
       const expectedToken = String(mapel[`token${kelas}`] || '').trim().toUpperCase();
-      if (!expectedToken || inputToken !== expectedToken) {
-        return alert(`TOKEN SALAH!\nToken "${inputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan periksa kembali atau tanyakan Token kepada Pengawas Ruang.`);
-      }
+      const prevToken = String(mapel[`prevToken${kelas}`] || '').trim().toUpperCase();
 
-      await syncFromCloud(false);
+      const isTokenValid = (expectedToken && inputToken === expectedToken) || (prevToken && inputToken === prevToken);
+      if (!isTokenValid) {
+        return alert(`TOKEN SALAH!\nToken "${inputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan cek kembali huruf/angka token dari Pengawas Ruang.`);
+      }
 
       const studentObj = { noPeserta, nisn, nama, kelas };
       const existingState = getStudentExamState(studentObj, mapel.id);
@@ -1659,7 +1715,7 @@
       populateMapelDropdowns();
       refreshAllUI();
       if (STATE.staffSession.role === 'GURU') switchMenu('status_kelas');
-      monitorInterval = setInterval(() => syncFromCloud(false), 15000);
+      monitorInterval = setInterval(() => syncFromCloud(false, false), 15000);
     }
 
     function populateMapelDropdowns() {
@@ -1732,8 +1788,9 @@
       document.getElementById('statBelumLogin').textContent = countBelum;
     }
 
-    // ==================== STATUS PESERTA PER KELAS & GANTI TOKEN MANUAL / OTOMATIS ====================
+    // ==================== STATUS PESERTA PER KELAS & GANTI TOKEN MANUAL ====================
     function setStatusKelasTab(kls) {
+      isEditingRoomToken = false;
       STATE.statusTabKelas = String(kls);
       document.querySelectorAll('.skls-tab-btn').forEach(btn => {
         btn.className = btn.dataset.skls === String(kls)
@@ -1743,12 +1800,18 @@
       renderStatusPerKelas();
     }
 
+    function onChangeSkMapel() {
+      isEditingRoomToken = false;
+      renderStatusPerKelas();
+    }
+
+    function onTypingRoomToken() {
+      isEditingRoomToken = true;
+    }
+
     function randomizeSingleRoomToken() {
-      const kls = STATE.statusTabKelas || '7';
-      const mapelId = document.getElementById('skMapelSelect').value;
-      const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
-      if (!mapelObj) return;
-      document.getElementById('skActiveTokenInput').value = genRandomCode(`${mapelObj.code}${kls}`);
+      isEditingRoomToken = true;
+      document.getElementById('skActiveTokenInput').value = generatePureRandomToken(6);
     }
 
     async function saveSingleRoomToken() {
@@ -1756,15 +1819,22 @@
       const mapelId = document.getElementById('skMapelSelect').value;
       const idx = STATE.mapelList.findIndex(m => m.id === mapelId);
       if (idx === -1) return alert("Pilih mata pelajaran terlebih dahulu.");
-      const newTok = document.getElementById('skActiveTokenInput').value.trim().toUpperCase();
+      const newTok = document.getElementById('skActiveTokenInput').value.trim().toUpperCase().replace(/\s+/g, '');
       if (!newTok) return alert("Token tidak boleh kosong!");
 
+      STATE.mapelList[idx][`prevToken${kls}`] = STATE.mapelList[idx][`token${kls}`] || '';
       STATE.mapelList[idx][`token${kls}`] = newTok;
       document.getElementById('skActiveTokenInput').value = newTok;
+      isEditingRoomToken = false;
+
+      // Reset timer sesi 15 menit penuh sejak tombol Simpan ditekan
+      sessionCountdownSec = 15 * 60;
+
       renderMapelTable();
       loadTokenBoxValues();
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
-      alert(`Berhasil! Token ${STATE.mapelList[idx].name} Kelas ${kls} telah diubah menjadi "${newTok}" dan disimpan ke Google Spreadsheet.`);
+
+      await persistMapelTokensToCloud();
+      alert(`Berhasil! Token ${STATE.mapelList[idx].name} Kelas ${kls} terkunci menjadi "${newTok}" dan langsung bisa dipakai siswa.`);
     }
 
     function copyActiveRoomToken() {
@@ -1787,9 +1857,9 @@
       document.getElementById('skTokenHeader').textContent = `Token Ujian Kelas ${kls} • ${mapelObj ? mapelObj.name : ''}`;
       document.getElementById('skTokenKelasNum').textContent = kls;
       document.querySelectorAll('.sk-kls-lbl').forEach(el => el.textContent = kls);
-      const activeToken = mapelObj ? (mapelObj[`token${kls}`] || `${mapelObj.code}${kls}A`) : '';
+      const activeToken = mapelObj ? (mapelObj[`token${kls}`] || "K7M2P9") : '';
       const tokInput = document.getElementById('skActiveTokenInput');
-      if (tokInput && document.activeElement !== tokInput) {
+      if (tokInput && !isEditingRoomToken && document.activeElement !== tokInput) {
         tokInput.value = activeToken;
       }
 
@@ -1911,7 +1981,7 @@
       STATE.webhookUrl = newUrl;
       localStorage.setItem('cbt_webhook', newUrl);
 
-      await postToCloud({ action: 'syncDatabase', schoolData: STATE.schoolData }, 15);
+      await postToCloud({ action: 'syncDatabase', schoolData: STATE.schoolData }, 25);
       refreshAllUI();
       alert("Profil sekolah, username/password Admin & pengaturan Spreadsheet berhasil disimpan!");
     }
@@ -1963,25 +2033,30 @@
       });
     }
 
-    async function generateRandomTokensAll() {
-      if (!confirm("Acak ulang semua Token Kelas 7, 8, dan 9 untuk seluruh mata pelajaran?")) return;
+    async function generateRandomTokensAll(askConfirm = true) {
+      if (askConfirm && !confirm("Acak ulang semua Token Kelas 7, 8, dan 9 (6 karakter acak tanpa kode mapel) untuk seluruh mata pelajaran?")) return;
+      isEditingRoomToken = false;
+      isEditingTokenBox = false;
       STATE.mapelList = STATE.mapelList.map(m => ({
         ...m,
-        token7: genRandomCode(`${m.code}7`),
-        token8: genRandomCode(`${m.code}8`),
-        token9: genRandomCode(`${m.code}9`)
+        prevToken7: m.token7 || '',
+        prevToken8: m.token8 || '',
+        prevToken9: m.token9 || '',
+        token7: generatePureRandomToken(6),
+        token8: generatePureRandomToken(6),
+        token9: generatePureRandomToken(6)
       }));
+      sessionCountdownSec = 15 * 60;
       renderMapelTable();
       loadTokenBoxValues();
       renderStatusPerKelas();
-      await saveAllMapelToCloud();
+      await saveAllMapelToCloud(askConfirm);
     }
 
     function randomizeModalMapelTokens() {
-      const code = (document.getElementById('mCode').value.trim().toUpperCase() || 'UJI').slice(0, 4);
-      document.getElementById('mToken7').value = genRandomCode(`${code}7`);
-      document.getElementById('mToken8').value = genRandomCode(`${code}8`);
-      document.getElementById('mToken9').value = genRandomCode(`${code}9`);
+      document.getElementById('mToken7').value = generatePureRandomToken(6);
+      document.getElementById('mToken8').value = generatePureRandomToken(6);
+      document.getElementById('mToken9').value = generatePureRandomToken(6);
     }
 
     function openModalMapel(id) {
@@ -1992,9 +2067,9 @@
         document.getElementById('mCode').value = "";
         document.getElementById('mName').value = "";
         document.getElementById('mTeacher').value = "";
-        document.getElementById('mToken7').value = "KLS7A";
-        document.getElementById('mToken8').value = "KLS8B";
-        document.getElementById('mToken9').value = "KLS9C";
+        document.getElementById('mToken7').value = generatePureRandomToken(6);
+        document.getElementById('mToken8').value = generatePureRandomToken(6);
+        document.getElementById('mToken9').value = generatePureRandomToken(6);
         document.getElementById('mUser').value = "";
         document.getElementById('mPass').value = "123456";
         document.getElementById('mDuration').value = 90;
@@ -2006,9 +2081,9 @@
         document.getElementById('mCode').value = m.code;
         document.getElementById('mName').value = m.name;
         document.getElementById('mTeacher').value = m.teacher;
-        document.getElementById('mToken7').value = m.token7 || `${m.code}7A`;
-        document.getElementById('mToken8').value = m.token8 || `${m.code}8B`;
-        document.getElementById('mToken9').value = m.token9 || `${m.code}9C`;
+        document.getElementById('mToken7').value = m.token7 || generatePureRandomToken(6);
+        document.getElementById('mToken8').value = m.token8 || generatePureRandomToken(6);
+        document.getElementById('mToken9').value = m.token9 || generatePureRandomToken(6);
         document.getElementById('mUser').value = m.username;
         document.getElementById('mPass').value = m.password;
         document.getElementById('mDuration').value = m.duration;
@@ -2018,16 +2093,22 @@
 
     async function saveMapelForm(e) {
       e.preventDefault();
+      isEditingRoomToken = false;
+      isEditingTokenBox = false;
       const editId = document.getElementById('mEditId').value;
       const code = document.getElementById('mCode').value.trim().toUpperCase();
+      const prevObj = editId ? STATE.mapelList.find(x => x.id === editId) : null;
       const obj = {
         id: editId || `${code}_${Math.floor(1000 + Math.random() * 9000)}`,
         code,
         name: document.getElementById('mName').value.trim(),
         teacher: document.getElementById('mTeacher').value.trim(),
-        token7: document.getElementById('mToken7').value.trim().toUpperCase(),
-        token8: document.getElementById('mToken8').value.trim().toUpperCase(),
-        token9: document.getElementById('mToken9').value.trim().toUpperCase(),
+        prevToken7: prevObj ? (prevObj.token7 || '') : '',
+        prevToken8: prevObj ? (prevObj.token8 || '') : '',
+        prevToken9: prevObj ? (prevObj.token9 || '') : '',
+        token7: document.getElementById('mToken7').value.trim().toUpperCase().replace(/\s+/g, ''),
+        token8: document.getElementById('mToken8').value.trim().toUpperCase().replace(/\s+/g, ''),
+        token9: document.getElementById('mToken9').value.trim().toUpperCase().replace(/\s+/g, ''),
         username: document.getElementById('mUser').value.trim(),
         password: document.getElementById('mPass').value.trim(),
         duration: Number(document.getElementById('mDuration').value) || 90,
@@ -2039,16 +2120,17 @@
       } else {
         STATE.mapelList.push(obj);
       }
+      sessionCountdownSec = 15 * 60;
       document.getElementById('modalMapel').classList.add('hidden');
       populateMapelDropdowns();
       renderMapelTable();
       renderStatusPerKelas();
-      await saveAllMapelToCloud();
+      await saveAllMapelToCloud(true);
     }
 
-    async function saveAllMapelToCloud() {
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
-      alert("Data Guru, Mapel & Token Kelas berhasil disimpan ke Google Spreadsheet!");
+    async function saveAllMapelToCloud(showMsg = true) {
+      await persistMapelTokensToCloud();
+      if (showMsg) alert("Data Guru, Mapel & Token Kelas berhasil disimpan dan dikunci di Google Spreadsheet!");
     }
 
     async function deleteMapel(id) {
@@ -2056,39 +2138,55 @@
       STATE.mapelList = STATE.mapelList.filter(x => x.id !== id);
       populateMapelDropdowns();
       renderMapelTable();
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
+      await persistMapelTokensToCloud();
+    }
+
+    function onChangeTokenBoxMapel() {
+      isEditingTokenBox = false;
+      loadTokenBoxValues();
     }
 
     function loadTokenBoxValues() {
+      if (isEditingTokenBox) return;
       const sel = document.getElementById('tokenBoxMapelSelect');
       if (!sel || !sel.value) return;
       const m = STATE.mapelList.find(x => x.id === sel.value);
       if (!m) return;
-      document.getElementById('tokenBoxKls7').value = m.token7 || `${m.code}7A`;
-      document.getElementById('tokenBoxKls8').value = m.token8 || `${m.code}8B`;
-      document.getElementById('tokenBoxKls9').value = m.token9 || `${m.code}9C`;
+      document.getElementById('tokenBoxKls7').value = m.token7 || "K7M2P9";
+      document.getElementById('tokenBoxKls8').value = m.token8 || "R4W8N3";
+      document.getElementById('tokenBoxKls9').value = m.token9 || "X6B5T2";
     }
 
     function randomizeCurrentMapelTokens() {
-      const sel = document.getElementById('tokenBoxMapelSelect');
-      const m = STATE.mapelList.find(x => x.id === sel.value);
-      if (!m) return;
-      document.getElementById('tokenBoxKls7').value = genRandomCode(`${m.code}7`);
-      document.getElementById('tokenBoxKls8').value = genRandomCode(`${m.code}8`);
-      document.getElementById('tokenBoxKls9').value = genRandomCode(`${m.code}9`);
+      isEditingTokenBox = true;
+      document.getElementById('tokenBoxKls7').value = generatePureRandomToken(6);
+      document.getElementById('tokenBoxKls8').value = generatePureRandomToken(6);
+      document.getElementById('tokenBoxKls9').value = generatePureRandomToken(6);
     }
 
     async function saveCurrentMapelTokens() {
       const sel = document.getElementById('tokenBoxMapelSelect');
       const idx = STATE.mapelList.findIndex(x => x.id === sel.value);
       if (idx === -1) return;
-      STATE.mapelList[idx].token7 = document.getElementById('tokenBoxKls7').value.trim().toUpperCase();
-      STATE.mapelList[idx].token8 = document.getElementById('tokenBoxKls8').value.trim().toUpperCase();
-      STATE.mapelList[idx].token9 = document.getElementById('tokenBoxKls9').value.trim().toUpperCase();
+      const t7 = document.getElementById('tokenBoxKls7').value.trim().toUpperCase().replace(/\s+/g, '');
+      const t8 = document.getElementById('tokenBoxKls8').value.trim().toUpperCase().replace(/\s+/g, '');
+      const t9 = document.getElementById('tokenBoxKls9').value.trim().toUpperCase().replace(/\s+/g, '');
+      if (!t7 || !t8 || !t9) return alert("Semua token kelas (7, 8, dan 9) harus diisi!");
+
+      STATE.mapelList[idx].prevToken7 = STATE.mapelList[idx].token7 || '';
+      STATE.mapelList[idx].prevToken8 = STATE.mapelList[idx].token8 || '';
+      STATE.mapelList[idx].prevToken9 = STATE.mapelList[idx].token9 || '';
+      STATE.mapelList[idx].token7 = t7;
+      STATE.mapelList[idx].token8 = t8;
+      STATE.mapelList[idx].token9 = t9;
+      isEditingTokenBox = false;
+      isEditingRoomToken = false;
+      sessionCountdownSec = 15 * 60;
+
       renderMapelTable();
       renderStatusPerKelas();
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 15);
-      alert(`Token ujian untuk ${STATE.mapelList[idx].name} (Kelas 7, 8, 9) berhasil disimpan ke Spreadsheet!`);
+      await persistMapelTokensToCloud();
+      alert(`Token ujian untuk ${STATE.mapelList[idx].name} (Kelas 7, 8, 9) berhasil disimpan dan langsung aktif!`);
     }
 
     // ==================== 4. SISWA ====================
@@ -2320,7 +2418,7 @@
       const k7 = STATE.siswaList.filter(s => s.kelas === '7').length;
       const k8 = STATE.siswaList.filter(s => s.kelas === '8').length;
       const k9 = STATE.siswaList.filter(s => s.kelas === '9').length;
-      await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList }, 15);
+      await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList }, 25);
       if (showMsg) {
         alert(`Tersimpan!\n• Kelas 7: ${k7} siswa\n• Kelas 8: ${k8} siswa\n• Kelas 9: ${k9} siswa\nTotal Keseluruhan: ${STATE.siswaList.length} siswa.`);
       }
@@ -2333,7 +2431,7 @@
       renderSiswaTable();
       filterSiswaByKelas();
       renderStatusPerKelas();
-      await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList }, 15);
+      await postToCloud({ action: 'saveSiswa', siswaList: STATE.siswaList }, 25);
     }
 
     // ==================== 5. ABSENSI SISWA PER KELAS ====================
@@ -2966,7 +3064,10 @@
       XLSX.writeFile(wb, `Hasil_Nilai_ASAS_${labelKls}_${labelMpl}_SMP_MMT.xlsx`);
     }
 
-    window.addEventListener('DOMContentLoaded', () => syncFromCloud(false));
+    window.addEventListener('DOMContentLoaded', () => {
+      syncFromCloud(false, true);
+      startSessionTimerIndicator();
+    });
   </script>
 </body>
 </html>
