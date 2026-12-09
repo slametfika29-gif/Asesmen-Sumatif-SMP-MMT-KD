@@ -257,7 +257,7 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="font-bold text-lg text-slate-800">Status Peserta Per Kelas & Token Ujian Aktif</h2>
-              <p class="text-xs text-slate-500">Token terkunci stabil • Tidak akan berubah sendiri kecuali Pengawas klik Acak & Simpan Token</p>
+              <p class="text-xs text-slate-500">Token terkunci stabil • Klik 🔄 Reset di samping nama siswa jika siswa terkunci status "Sudah Selesai"</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="syncFromCloud(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">↻ Refresh Status</button>
@@ -270,14 +270,14 @@
           <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div class="space-y-2 flex-1 w-full">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 bg-emerald-200 px-2.5 py-0.5 rounded-full">🔒 Token Terkunci Stabil (Tidak Auto-Berubah)</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-900 bg-emerald-200 px-2.5 py-0.5 rounded-full">🔒 Token Terkunci Stabil</span>
                 <span id="sessionTimerBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-800 text-white">⏱️ Durasi Sesi Token: 15:00</span>
               </div>
               <h3 id="skTokenHeader" class="font-bold text-base text-slate-900">Token Kelas 7</h3>
               <div class="pt-1 max-w-md">
                 <select id="skMapelSelect" onchange="onChangeSkMapel()" class="w-full border border-amber-400 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
               </div>
-              <p class="text-[11px] text-amber-900">✅ Token ini <b>tetap aktif dan tidak berganti otomatis</b> walau timer 15 menit habis, sehingga siswa tidak pernah gagal masuk. Klik <b>🔄 Acak → 💾 Simpan Token</b> hanya jika Anda ingin mengganti token secara manual.</p>
+              <p class="text-[11px] text-amber-900">✅ Setelah menekan <b>🔄 Acak → 💾 Simpan Token</b>, token baru langsung aktif di Spreadsheet dan <b>token sebelumnya tetap diterima sementara</b> agar siswa yang telanjur mengetik tetap bisa masuk.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
@@ -896,6 +896,16 @@
       return res;
     }
 
+    // Normalisasi token agar 0/O dan 1/I tidak bikin siswa gagal masuk saat salah ketik
+    function normalizeTokenCompare(tok) {
+      return String(tok || '')
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, '')
+        .replace(/O/g, '0')
+        .replace(/[IL]/g, '1');
+    }
+
     let STATE = {
       webhookUrl: DEFAULT_WEBHOOK,
       schoolData: {
@@ -936,7 +946,6 @@
     let isEditingRoomToken = false;
     let isEditingTokenBox = false;
 
-    // Timer indikator 15 menit (900 detik penuh sejak tombol Simpan Token ditekan — TIDAK mengubah token secara otomatis)
     let sessionCountdownSec = 15 * 60;
     let sessionBadgeTimer = null;
 
@@ -958,11 +967,15 @@
       }, 1000);
     }
 
-    // Simpan ke Spreadsheet dan kunci sinkronisasi selama 45 detik agar token baru tidak tertimpa data lama
+    // Simpan token secara terjamin ke Spreadsheet + backup lokal
     async function persistMapelTokensToCloud() {
-      pauseCloudSyncUntil = Date.now() + 45000;
+      pauseCloudSyncUntil = Date.now() + 60000;
       saveLocalCache();
-      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 45);
+      try {
+        localStorage.setItem('cbt_local_tokens_override', JSON.stringify(STATE.mapelList));
+      } catch (e) {}
+
+      await postToCloud({ action: 'saveMapel', mapelList: STATE.mapelList }, 60);
       await postToCloud({
         action: 'syncDatabase',
         schoolData: STATE.schoolData,
@@ -971,7 +984,7 @@
         soalList: STATE.soalList,
         hasilList: STATE.hasilList,
         liveStatus: STATE.liveStatus
-      }, 45);
+      }, 60);
     }
 
     function updateSoalDirtyUI(isDirty, customText = '') {
@@ -998,36 +1011,47 @@
       return fallback;
     }
 
-    function normId(val) {
-      return String(val || '').trim().replace(/^0+/, '').toLowerCase();
+    function normStrictId(val) {
+      return String(val || '').trim().toLowerCase().replace(/\s+/g, '');
     }
 
     function normName(val) {
       return String(val || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     }
 
+    // PERBAIKAN KRITIS: Pencocokan identitas siswa ketat agar tidak pernah tertukar dengan siswa lain!
     function isSameStudentRecord(siswa, record) {
       if (!siswa || !record) return false;
-      const sNisn = normId(siswa.nisn);
-      const rNisn = normId(record.nisn);
-      if (sNisn && rNisn && sNisn === rNisn) return true;
 
-      const sNo = normId(siswa.noPeserta);
-      const rNo = normId(record.noPeserta);
-      if (sNo && rNo && sNo === rNo) return true;
+      const sKls = normalizeKelasValue(siswa.kelas, '');
+      const rKls = normalizeKelasValue(record.kelas, '');
+      // Jika kedua data memiliki info kelas dan kelasnya berbeda, PASTI BUKAN siswa yang sama
+      if (sKls && rKls && sKls !== rKls) return false;
 
+      const sNisn = normStrictId(siswa.nisn);
+      const rNisn = normStrictId(record.nisn);
+      const sNo = normStrictId(siswa.noPeserta);
+      const rNo = normStrictId(record.noPeserta);
       const sName = normName(siswa.nama);
       const rName = normName(record.nama);
-      if (sName && rName && sName === rName) {
-        const sKls = normalizeKelasValue(siswa.kelas, '');
-        const rKls = normalizeKelasValue(record.kelas, '');
-        if (!sKls || !rKls || sKls === rKls) return true;
+
+      // 1. Cocokkan NISN persis (minimal 5 karakter agar tidak bentrok nomor pendek)
+      if (sNisn && rNisn && sNisn.length >= 5 && sNisn === rNisn) {
+        if (sName && rName && sName !== rName) {
+          // Jika NISN sama tapi nama beda jauh, cek No. Peserta
+          return Boolean(sNo && rNo && sNo === rNo);
+        }
+        return true;
       }
 
-      if (record.key) {
-        const keyParts = String(record.key).split('_');
-        const kLast = normId(keyParts[keyParts.length - 1]);
-        if (sNisn && kLast && sNisn === kLast) return true;
+      // 2. Cocokkan No. Peserta + Kelas
+      if (sNo && rNo && sNo === rNo && sKls && rKls && sKls === rKls) {
+        if (!sName || !rName || sName === rName) return true;
+      }
+
+      // 3. Cocokkan Nama Lengkap + Kelas
+      if (sName && rName && sName === rName && sKls && rKls && sKls === rKls) {
+        return true;
       }
 
       return false;
@@ -1038,7 +1062,6 @@
       const targetId = String(mapelId).toUpperCase().trim();
       const recId = String(record.mapelId || '').toUpperCase().trim();
       if (recId === targetId) return true;
-      if (record.key && String(record.key).toUpperCase().includes(targetId)) return true;
 
       const mObj = STATE.mapelList.find(m => m.id === mapelId);
       if (mObj) {
@@ -1101,8 +1124,9 @@
 
     function getSiswaUniqueKey(s) {
       const kls = normalizeKelasValue(s.kelas, '7');
-      const idPart = String(s.nisn || s.noPeserta || s.nama || '').trim().toLowerCase();
-      return `${kls}__${idPart}`;
+      const idPart = normStrictId(s.nisn || s.noPeserta || s.nama || '');
+      const namePart = normName(s.nama || '');
+      return `${kls}__${idPart}__${namePart}`;
     }
 
     function normalizeSiswaArray(list) {
@@ -1130,13 +1154,16 @@
         ...m,
         token7: m.token7 ? String(m.token7).trim().toUpperCase() : "K7M2P9",
         token8: m.token8 ? String(m.token8).trim().toUpperCase() : "R4W8N3",
-        token9: m.token9 ? String(m.token9).trim().toUpperCase() : "X6B5T2"
+        token9: m.token9 ? String(m.token9).trim().toUpperCase() : "X6B5T2",
+        prevToken7: m.prevToken7 ? String(m.prevToken7).trim().toUpperCase() : "",
+        prevToken8: m.prevToken8 ? String(m.prevToken8).trim().toUpperCase() : "",
+        prevToken9: m.prevToken9 ? String(m.prevToken9).trim().toUpperCase() : ""
       }));
     }
 
     // ==================== AUTO-SAVE & PEMULIHAN SESI UJIAN SISWA ====================
     function getDraftStorageKey(nisn, mapelId) {
-      return `cbt_exam_draft_${normId(nisn)}_${String(mapelId).trim()}`;
+      return `cbt_exam_draft_${normStrictId(nisn)}_${String(mapelId).trim()}`;
     }
 
     function saveExamDraftLocal() {
@@ -1189,7 +1216,21 @@
             };
           }
           if (data.mapelList && data.mapelList.length && Date.now() >= pauseCloudSyncUntil) {
-            STATE.mapelList = ensureMapelTokens(data.mapelList);
+            // Gabungkan dengan override token lokal jika baru saja diubah di perangkat ini
+            const overrideRaw = localStorage.getItem('cbt_local_tokens_override');
+            const overrideList = overrideRaw ? JSON.parse(overrideRaw) : null;
+            STATE.mapelList = ensureMapelTokens(data.mapelList).map(cloudM => {
+              const ov = overrideList ? overrideList.find(x => x.id === cloudM.id) : null;
+              if (ov) {
+                return {
+                  ...cloudM,
+                  prevToken7: ov.prevToken7 || cloudM.token7,
+                  prevToken8: ov.prevToken8 || cloudM.token8,
+                  prevToken9: ov.prevToken9 || cloudM.token9
+                };
+              }
+              return cloudM;
+            });
           }
           if (data.siswaList && data.siswaList.length) {
             STATE.siswaList = normalizeSiswaArray(data.siswaList);
@@ -1366,14 +1407,14 @@
       const nisn = document.getElementById('loginNisn').value.trim();
       const nama = document.getElementById('loginNama').value.trim();
       const mapelId = document.getElementById('loginMapel').value;
-      const inputToken = document.getElementById('loginToken').value.trim().toUpperCase().replace(/\s+/g, '');
+      const rawInputToken = document.getElementById('loginToken').value.trim().toUpperCase().replace(/\s+/g, '');
+      const normInputToken = normalizeTokenCompare(rawInputToken);
 
-      if (!kelas || !nisn || !nama || !mapelId || !inputToken) return alert("Lengkapi semua data login dan Token Ujian!");
+      if (!kelas || !nisn || !nama || !mapelId || !rawInputToken) return alert("Lengkapi semua data login dan Token Ujian!");
 
       const btnLogin = document.getElementById('btnSubmitLoginSiswa');
       if (btnLogin) { btnLogin.disabled = true; btnLogin.textContent = "Memeriksa Token ke Server..."; }
 
-      // Ambil data terbaru dari Spreadsheet sebelum verifikasi
       await syncFromCloud(false, true);
 
       if (btnLogin) { btnLogin.disabled = false; btnLogin.textContent = "MULAI / LANJUTKAN UJIAN"; }
@@ -1381,12 +1422,12 @@
       const mapel = STATE.mapelList.find(m => m.id === mapelId);
       if (!mapel) return alert("Mata pelajaran tidak ditemukan!");
 
-      const expectedToken = String(mapel[`token${kelas}`] || '').trim().toUpperCase();
-      const prevToken = String(mapel[`prevToken${kelas}`] || '').trim().toUpperCase();
+      const expectedToken = normalizeTokenCompare(mapel[`token${kelas}`]);
+      const prevToken = normalizeTokenCompare(mapel[`prevToken${kelas}`]);
 
-      const isTokenValid = (expectedToken && inputToken === expectedToken) || (prevToken && inputToken === prevToken);
+      const isTokenValid = (expectedToken && normInputToken === expectedToken) || (prevToken && normInputToken === prevToken);
       if (!isTokenValid) {
-        return alert(`TOKEN SALAH!\nToken "${inputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan cek kembali huruf/angka token dari Pengawas Ruang.`);
+        return alert(`TOKEN SALAH!\nToken "${rawInputToken}" tidak cocok untuk ${mapel.name} Kelas ${kelas}.\nSilakan cek kembali huruf/angka token dari Pengawas Ruang.`);
       }
 
       const studentObj = { noPeserta, nisn, nama, kelas };
@@ -1394,7 +1435,7 @@
 
       if (existingState.state === 'DONE') {
         clearExamDraftLocal(nisn, mapel.id);
-        return alert(`Anda sudah menyelesaikan ujian ${mapel.name} sebelumnya (${existingState.statusText}).\nJika perlu mengulang, silakan minta Pengawas/Admin untuk menekan tombol Reset pada akun Anda.`);
+        return alert(`Akun ${nama} (Kelas ${kelas}) tercatat "${existingState.statusText}" pada mapel ${mapel.name}.\nJika siswa BELUM sempat mengerjakan, minta Pengawas/Admin klik tombol "🔄 Reset" di samping nama ${nama} pada menu Status Peserta Per Kelas.`);
       }
 
       const questions = STATE.soalList.filter(s => normalizeKelasValue(s.kelas) === kelas && normalizeMapelSoal(s, mapel));
@@ -1447,7 +1488,7 @@
 
       const answeredNow = Object.keys(restoredAnswers).length;
       const statusPayload = {
-        key: `${todayKey}_${mapel.id}_${nisn}`, dateKey: todayKey, noPeserta, nisn, nama, kelas,
+        key: `${todayKey}_${mapel.id}_K${kelas}_${nisn}`, dateKey: todayKey, noPeserta, nisn, nama, kelas,
         mapelId: mapel.id, mapelName: mapel.name, status: 'Sedang Mengerjakan',
         progress: `${answeredNow}/${questions.length}`, cheatCount: restoredCheat, lastUpdate: loginTime
       };
@@ -1617,7 +1658,7 @@
       const ex = STATE.examSession;
       if (!ex || isSubmittingExam) return;
       const statusPayload = {
-        key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
+        key: `${ex.dateKey}_${ex.mapelId}_K${ex.kelas}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
         nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: 'Sedang Mengerjakan',
         progress: `${Object.keys(ex.answers).length}/${ex.questions.length}`, cheatCount: ex.cheatCount,
         lastUpdate: new Date().toLocaleTimeString('id-ID')
@@ -1662,7 +1703,7 @@
       };
 
       const doneStatusPayload = {
-        key: `${ex.dateKey}_${ex.mapelId}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
+        key: `${ex.dateKey}_${ex.mapelId}_K${ex.kelas}_${ex.nisn}`, dateKey: ex.dateKey, noPeserta: ex.noPeserta, nisn: ex.nisn,
         nama: ex.nama, kelas: ex.kelas, mapelId: ex.mapelId, mapelName: ex.mapelName, status: statusText,
         progress: `${benar + salah}/${totalPG} (Skor: ${skor})`, cheatCount: ex.cheatCount,
         lastUpdate: new Date().toLocaleTimeString('id-ID')
@@ -1826,8 +1867,6 @@
       STATE.mapelList[idx][`token${kls}`] = newTok;
       document.getElementById('skActiveTokenInput').value = newTok;
       isEditingRoomToken = false;
-
-      // Reset timer sesi 15 menit penuh sejak tombol Simpan ditekan
       sessionCountdownSec = 15 * 60;
 
       renderMapelTable();
@@ -1916,7 +1955,7 @@
       const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
       const mapelLabel = mapelObj ? mapelObj.name : mapelId;
 
-      if (!confirm(`Reset status ujian untuk:\n• Nama: ${siswa.nama}\n• Kelas: ${siswa.kelas}\n• Mapel: ${mapelLabel}\n\nStatus siswa akan kembali menjadi "Belum Login" sehingga bisa masuk dan mengerjakan ulang.`)) return;
+      if (!confirm(`Reset status ujian untuk:\n• Nama: ${siswa.nama}\n• Kelas: ${siswa.kelas}\n• Mapel: ${mapelLabel}\n\nStatus siswa akan kembali menjadi "Belum Login" sehingga bisa langsung masuk dan mengerjakan ujian.`)) return;
 
       const deletedHasilIds = STATE.hasilList
         .filter(h => isSameStudentRecord(siswa, h) && isSameMapelRecord(mapelId, h))
@@ -1931,12 +1970,12 @@
       renderHasilTable();
       renderAbsensi();
 
-      await postToCloud({ action: 'resetLiveStatus', nisn: siswa.nisn, nama: siswa.nama, mapelId }, 20);
+      await postToCloud({ action: 'resetLiveStatus', nisn: siswa.nisn, nama: siswa.nama, mapelId }, 25);
       if (deletedHasilIds.length > 0) {
-        await postToCloud({ action: 'deleteHasilBulk', ids: deletedHasilIds }, 20);
+        await postToCloud({ action: 'deleteHasilBulk', ids: deletedHasilIds }, 25);
       }
-      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList, liveStatus: STATE.liveStatus }, 20);
-      alert(`Berhasil! Status ${siswa.nama} pada ${mapelLabel} sudah di-reset ke "Belum Login".`);
+      await postToCloud({ action: 'syncDatabase', hasilList: STATE.hasilList, liveStatus: STATE.liveStatus }, 25);
+      alert(`Berhasil! Status ${siswa.nama} pada ${mapelLabel} sudah di-reset ke "Belum Login". Siswa bisa langsung masuk sekarang.`);
     }
 
     // ==================== 2. PROFIL, AKUN ADMIN & SINKRONISASI SHEET ====================
@@ -2471,7 +2510,7 @@
       const mapelObj = STATE.mapelList.find(m => m.id === mapelId);
       if (val === 'HADIR') {
         STATE.liveStatus.push({
-          key: `${todayKey}_${mapelId}_${nisn}`, dateKey: todayKey, nisn, nama, kelas,
+          key: `${todayKey}_${mapelId}_K${kelas}_${nisn}`, dateKey: todayKey, nisn, nama, kelas,
           mapelId, mapelName: mapelObj ? mapelObj.name : mapelId, status: 'Hadir (Manual)',
           progress: '-', cheatCount: 0, lastUpdate: new Date().toLocaleTimeString('id-ID')
         });
